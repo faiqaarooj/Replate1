@@ -8,12 +8,17 @@ import {
   useTransform,
 } from 'motion/react';
 import {
+  AreaKey,
   HERO_CROISSANTS_IMAGE,
   HERO_THALI_IMAGE,
+  INITIAL_RESERVATIONS,
   INITIAL_SURPLUS_MEALS,
+  INITIAL_VENDOR_APPLICATIONS,
   PARTNERED_RESTAURANTS,
   Reservation,
   SurplusMeal,
+  VendorApplication,
+  VendorType,
 } from './data/surplusMeals';
 import {
   BoyEatingSvg,
@@ -28,15 +33,20 @@ import { HowItWorksSection } from './components/HowItWorksSection';
 import { ExploreSurplusPage } from './components/ExploreSurplusPage';
 import { CustomerAuthPage } from './components/CustomerAuthPage';
 import { CustomerDashboardPage, DashboardTab } from './components/CustomerDashboardPage';
+import { PartnerPortalPage, PartnerProfile } from './components/PartnerPortalPage';
+import { AdminDashboardPage, AdminTab } from './components/AdminDashboardPage';
+import { VendorContactPage } from './components/VendorContactPage';
 import { VendorModal } from './components/VendorModal';
 import { LegalModal } from './components/LegalModal';
 import { LoginModal, UserSession } from './components/LoginModal';
 import { ContactModal } from './components/ContactModal';
 
 const MEALS_STORAGE_KEY = 'replate_surplus_meals_v2';
-const RESERVATIONS_STORAGE_KEY = 'replate_reservations_v1';
+const RESERVATIONS_STORAGE_KEY = 'replate_reservations_v2';
 const SESSION_STORAGE_KEY = 'replate_user_session_v1';
 const FAVORITES_STORAGE_KEY = 'replate_favorites_v1';
+const PARTNER_STORAGE_KEY = 'replate_partner_profile_v1';
+const VENDOR_APPS_STORAGE_KEY = 'replate_vendor_apps_v1';
 const HERO_COLLAGE_IMAGE = '/assets/aistudio/RePlate___Hero_43355030.png';
 const PREFOOTER_BACKDROP_IMAGE = '/assets/aistudio/image_95b43004.png';
 
@@ -82,7 +92,18 @@ export default function App() {
       const saved = localStorage.getItem(MEALS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.map((m: SurplusMeal) => {
+            const seed = INITIAL_SURPLUS_MEALS.find((s) => s.id === m.id);
+            return seed
+              ? {
+                  ...m,
+                  rating: m.rating ?? seed.rating,
+                  pickupsCount: m.pickupsCount ?? seed.pickupsCount,
+                }
+              : m;
+          });
+        }
       }
     } catch {
       // Fallback to initial dataset
@@ -95,12 +116,12 @@ export default function App() {
       const saved = localStorage.getItem(RESERVATIONS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {
-      // Empty initial reservations
+      // Fallback to seeded reservations
     }
-    return [];
+    return INITIAL_RESERVATIONS;
   });
 
   const [session, setSession] = useState<UserSession | null>(() => {
@@ -126,12 +147,45 @@ export default function App() {
     return ['meal-1', 'meal-2'];
   });
 
+  const [partnerProfile, setPartnerProfile] = useState<PartnerProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem(PARTNER_STORAGE_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // No saved partner profile
+    }
+    return null;
+  });
+
+  const [vendorApplications, setVendorApplications] = useState<VendorApplication[]>(() => {
+    try {
+      const saved = localStorage.getItem(VENDOR_APPS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // Fallback to seeded applications
+    }
+    return INITIAL_VENDOR_APPLICATIONS;
+  });
+
   const [activePage, setActivePage] = useState<
-    'landing' | 'explore' | 'auth' | 'onboarding' | 'dashboard'
+    | 'landing'
+    | 'explore'
+    | 'auth'
+    | 'onboarding'
+    | 'dashboard'
+    | 'partner'
+    | 'vendor-contact'
+    | 'admin'
   >('landing');
   const [authInitialTab, setAuthInitialTab] = useState<'login' | 'register'>('login');
+  const [authAccountMode, setAuthAccountMode] = useState<'customer' | 'partner'>('customer');
   const [dashboardInitialTab, setDashboardInitialTab] = useState<DashboardTab>('home');
   const [dashboardFocusMealId, setDashboardFocusMealId] = useState<string | null>(null);
+  const [adminInitialTab, setAdminInitialTab] = useState<AdminTab>('overview');
+  const [adminFocusAppId, setAdminFocusAppId] = useState<string | null>(null);
   const [explorerFilter, setExplorerFilter] = useState('');
   const [vendorModalOpen, setVendorModalOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -174,14 +228,88 @@ export default function App() {
     }
   }, [favoriteIds]);
 
+  useEffect(() => {
+    try {
+      if (partnerProfile) {
+        localStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify(partnerProfile));
+      } else {
+        localStorage.removeItem(PARTNER_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [partnerProfile]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VENDOR_APPS_STORAGE_KEY, JSON.stringify(vendorApplications));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [vendorApplications]);
+
   const openExplorerWithFilter = (filterText = '') => {
     setExplorerFilter(filterText);
     setActivePage('explore');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const openPartnerPortal = () => {
+    setVendorModalOpen(false);
+    setActivePage('partner');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openVendorContact = () => {
+    setVendorModalOpen(false);
+    setActivePage('vendor-contact');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openAdminConsole = (tab: AdminTab = 'overview', focusAppId: string | null = null) => {
+    setAdminInitialTab(tab);
+    setAdminFocusAppId(focusAppId);
+    setActivePage('admin');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleSubmitVendorApplication = (app: VendorApplication) => {
+    setVendorApplications((prev) => [app, ...prev]);
+  };
+
+  const handleUpdateVendorApplication = (id: string, patch: Partial<VendorApplication>) => {
+    setVendorApplications((prev) =>
+      prev.map((app) => (app.id === id ? { ...app, ...patch } : app))
+    );
+  };
+
+  const handleActivateVendorAsPartner = (app: VendorApplication) => {
+    const validType: VendorType =
+      app.vendorType === 'Bakery' ||
+      app.vendorType === 'Cafe' ||
+      app.vendorType === 'Hostel Mess' ||
+      app.vendorType === 'Restaurant'
+        ? app.vendorType
+        : app.vendorType.toLowerCase().includes('bakery')
+        ? 'Bakery'
+        : 'Restaurant';
+    const area: AreaKey =
+      app.assignedConfig?.areaKey || app.areaKey || 'koramangala';
+
+    setPartnerProfile({
+      vendorName: app.partnerName,
+      vendorType: validType,
+      area,
+      neighborhood: app.assignedConfig?.assignedZone || app.zone,
+      assignedConfig: app.assignedConfig,
+    });
+    setActivePage('partner');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const openCustomerAuth = (tab: 'login' | 'register' = 'login') => {
-    if (session) {
+    setAuthAccountMode('customer');
+    if (session && session.role === 'student') {
       setDashboardInitialTab('home');
       setDashboardFocusMealId(null);
       setActivePage('dashboard');
@@ -189,6 +317,47 @@ export default function App() {
       setAuthInitialTab(tab);
       setActivePage('auth');
     }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const openPartnerLogin = () => {
+    setVendorModalOpen(false);
+    setAuthAccountMode('partner');
+    setAuthInitialTab('login');
+    setActivePage('auth');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handleCompletePartnerAuth = (email: string, matchedVendor?: VendorApplication) => {
+    if (matchedVendor) {
+      setSession({
+        name: matchedVendor.contactName || matchedVendor.partnerName,
+        email,
+        role: 'partner',
+      });
+      handleActivateVendorAsPartner(matchedVendor);
+      return;
+    }
+
+    const derivedName = email.toLowerCase().includes('annapurna')
+      ? 'Hostel 4 Annapurna Mess'
+      : email
+          .split('@')[0]
+          .split(/[._-]+/)
+          .filter(Boolean)
+          .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+          .join(' ') || 'Hostel 4 Annapurna Mess';
+
+    setSession({ name: derivedName, email, role: 'partner' });
+    setPartnerProfile((prev) =>
+      prev || {
+        vendorName: derivedName,
+        vendorType: 'Hostel Mess',
+        area: 'campus',
+        neighborhood: 'Christ University Campus',
+      }
+    );
+    setActivePage('partner');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
@@ -240,18 +409,83 @@ export default function App() {
     setMeals((prev) => [newMeal, ...prev]);
   };
 
+  const handleUpdateMeal = (mealId: string, patch: Partial<SurplusMeal>) => {
+    setMeals((prev) => prev.map((m) => (m.id === mealId ? { ...m, ...patch } : m)));
+  };
+
+  const handleUpdateMealPlates = (mealId: string, nextPlates: number) => {
+    setMeals((prev) =>
+      prev.map((m) => (m.id === mealId ? { ...m, platesLeft: Math.max(0, nextPlates) } : m))
+    );
+  };
+
+  const handleRemoveMeal = (mealId: string) => {
+    setMeals((prev) => prev.filter((m) => m.id !== mealId));
+  };
+
+  const handleMarkCollected = (reservationId: string) => {
+    setReservations((prev) =>
+      prev.map((r) => (r.id === reservationId ? { ...r, status: 'collected' } : r))
+    );
+  };
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <>
-      {activePage === 'auth' || activePage === 'onboarding' ? (
+      {activePage === 'admin' ? (
+        <AdminDashboardPage
+          meals={meals}
+          reservations={reservations}
+          applications={vendorApplications}
+          initialTab={adminInitialTab}
+          initialFocusAppId={adminFocusAppId}
+          onUpdateApplication={handleUpdateVendorApplication}
+          onActivateVendorAsPartner={handleActivateVendorAsPartner}
+          onRemoveMeal={handleRemoveMeal}
+          onOpenPartnerPortal={openPartnerPortal}
+          onBackToLanding={() => {
+            setActivePage('landing');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
+      ) : activePage === 'vendor-contact' ? (
+        <VendorContactPage
+          onSubmitApplication={handleSubmitVendorApplication}
+          onOpenPartnerLogin={openPartnerLogin}
+          onBackToLanding={() => {
+            setActivePage('landing');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
+      ) : activePage === 'partner' ? (
+        <PartnerPortalPage
+          partner={partnerProfile}
+          meals={meals}
+          reservations={reservations}
+          onSetPartner={setPartnerProfile}
+          onAddSurplusMeal={handleAddSurplusMeal}
+          onUpdateMeal={handleUpdateMeal}
+          onUpdateMealPlates={handleUpdateMealPlates}
+          onRemoveMeal={handleRemoveMeal}
+          onReserveMeal={handleReserveMeal}
+          onMarkCollected={handleMarkCollected}
+          onViewCustomerList={() => openExplorerWithFilter('')}
+          onBackToLanding={() => {
+            setActivePage('landing');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }}
+        />
+      ) : activePage === 'auth' || activePage === 'onboarding' ? (
         <CustomerAuthPage
           meals={meals}
           initialTab={authInitialTab}
           initialStep={activePage === 'onboarding' ? 'onboarding' : 'auth'}
+          initialMode={authAccountMode}
           session={session}
+          approvedVendors={vendorApplications.filter((a) => a.decision === 'approved')}
           onCompleteAuth={(user, goToDashboard, focusMealId) => {
             setSession(user);
             if (goToDashboard) {
@@ -261,11 +495,13 @@ export default function App() {
               window.scrollTo({ top: 0, behavior: 'instant' });
             }
           }}
+          onCompletePartnerAuth={handleCompletePartnerAuth}
           onBack={() => {
-            setActivePage(session ? 'dashboard' : 'landing');
+            setActivePage(session?.role === 'student' ? 'dashboard' : 'landing');
             window.scrollTo({ top: 0, behavior: 'instant' });
           }}
-          onOpenVendorModal={() => setVendorModalOpen(true)}
+          onOpenVendorModal={openPartnerPortal}
+          onOpenVendorContact={openVendorContact}
         />
       ) : activePage === 'dashboard' && session ? (
         <CustomerDashboardPage
@@ -286,7 +522,7 @@ export default function App() {
             setActivePage('onboarding');
             window.scrollTo({ top: 0, behavior: 'instant' });
           }}
-          onOpenVendorModal={() => setVendorModalOpen(true)}
+          onOpenVendorModal={openPartnerPortal}
           onSignOut={() => {
             setSession(null);
             setActivePage('landing');
@@ -297,6 +533,7 @@ export default function App() {
         <ExploreSurplusPage
           meals={meals}
           reservations={reservations}
+          favoriteIds={favoriteIds}
           initialSearch={explorerFilter}
           session={session}
           onBackToLanding={() => {
@@ -305,13 +542,14 @@ export default function App() {
           }}
           onOpenLogin={() => openCustomerAuth('login')}
           onOpenSignUp={() => openCustomerAuth('register')}
-          onOpenDashboard={() => {
-            setDashboardInitialTab('home');
+          onOpenDashboard={(tab = 'home') => {
+            setDashboardInitialTab(tab);
             setDashboardFocusMealId(null);
             setActivePage('dashboard');
             window.scrollTo({ top: 0, behavior: 'instant' });
           }}
-          onOpenVendorModal={() => setVendorModalOpen(true)}
+          onOpenVendorModal={openPartnerPortal}
+          onToggleFavorite={handleToggleFavorite}
           onReserveMeal={handleReserveMeal}
           onCancelReservation={handleCancelReservation}
         />
@@ -319,7 +557,9 @@ export default function App() {
         <LandingPageView
           session={session}
           onOpenExplorer={openExplorerWithFilter}
-          onOpenVendorModal={() => setVendorModalOpen(true)}
+          onOpenVendorModal={openPartnerPortal}
+          onOpenVendorContact={openVendorContact}
+          onOpenAdmin={() => openAdminConsole('overview', null)}
           onOpenLoginModal={() => openCustomerAuth('login')}
           onOpenContactModal={() => setContactModalOpen(true)}
           onOpenLegal={setLegalTopic}
@@ -347,7 +587,7 @@ export default function App() {
         }}
         onSignOut={() => setSession(null)}
         onOpenExplorer={() => openExplorerWithFilter('')}
-        onOpenVendorModal={() => setVendorModalOpen(true)}
+        onOpenVendorModal={openPartnerPortal}
       />
 
       <ContactModal
@@ -364,6 +604,8 @@ interface LandingPageViewProps {
   session: UserSession | null;
   onOpenExplorer: (filterText?: string) => void;
   onOpenVendorModal: () => void;
+  onOpenVendorContact: () => void;
+  onOpenAdmin: () => void;
   onOpenLoginModal: () => void;
   onOpenContactModal: () => void;
   onOpenLegal: (topic: 'privacy' | 'terms') => void;
@@ -374,6 +616,8 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
   session,
   onOpenExplorer,
   onOpenVendorModal,
+  onOpenVendorContact,
+  onOpenAdmin,
   onOpenLoginModal,
   onOpenContactModal,
   onOpenLegal,
@@ -510,7 +754,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
 
             <button
               type="button"
-              onClick={() => onOpenVendorModal()}
+              onClick={() => onOpenVendorContact()}
               className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/65 bg-white/10 px-6 text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-[#D9FF54] sm:text-sm"
             >
               Become a Vendor
@@ -919,38 +1163,72 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
             </h2>
 
             <div className="mt-10 grid items-center gap-12 lg:grid-cols-12">
-              {/* Left Partner Pitch */}
+              {/* Left Partner Pitch + Plain-English 3-Step Solution */}
               <div className="lg:col-span-7">
                 <h3
                   className="font-display text-4xl leading-[0.98] font-extrabold tracking-tight text-white uppercase sm:text-5xl"
                   style={{ textWrap: 'balance' }}
                 >
-                  GOT EXTRA FOOD?
+                  SELL EXTRA FOOD
                   <br />
-                  GIVE IT ANOTHER PLATE.
+                  BEFORE CLOSING TIME.
                 </h3>
-                <p className="mt-5 max-w-md text-base leading-relaxed text-white/85">
-                  Turn unsold food into opportunities. Join RePlate and connect with customers
-                  looking for affordable meals.
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-white/90">
+                  Don&apos;t throw unsold food in the bin. List extra plates in 1 minute, let
+                  nearby students book them, and get paid when they pick up at your counter.
                 </p>
 
-                <div className="mt-8">
+                {/* Simple 3-step explanation in plain words */}
+                <div className="mt-7 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
+                    <p className="font-mono text-xs font-bold text-[#D9FF54]">01. POST IT</p>
+                    <p className="mt-1 font-display text-sm font-bold text-white">
+                      Add extra plates
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/80">
+                      Pick the dish, how many plates are left, and your discounted price.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
+                    <p className="font-mono text-xs font-bold text-[#D9FF54]">02. BOOKED</p>
+                    <p className="mt-1 font-display text-sm font-bold text-white">
+                      Students reserve
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/80">
+                      Diners nearby book your food and get a 4-digit pickup code.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/20 bg-white/10 p-4">
+                    <p className="font-mono text-xs font-bold text-[#D9FF7A]">03. GET PAID</p>
+                    <p className="mt-1 font-display text-sm font-bold text-white">
+                      Check code &amp; hand over
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/80">
+                      Match their 4-digit code at your counter and collect cash or UPI.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenVendorContact()}
+                    className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-[#D9FF54] px-7 text-sm font-extrabold text-[#101420] shadow-md transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-white"
+                  >
+                    Vendor Contact &amp; Apply
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => onOpenVendorModal()}
-                    className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full bg-[#D9FF54] px-7 text-sm font-extrabold text-[#101420] shadow-md transition-transform duration-150 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-white"
+                    className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-white/65 bg-white/10 px-6 text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
                   >
-                    Join as a Food Vendor
-                    <ArrowUpRight className="h-4 w-4" />
+                    Open Partner Portal
                   </button>
+                  <p className="text-xs font-semibold text-white/85">
+                    Restaurants · Cafes · Bakeries · Hostel Messes
+                  </p>
                 </div>
-
-                <p className="mt-6 text-sm font-semibold text-white/95">
-                  Restaurants · Cafes · Bakeries · Hostel Messes
-                </p>
-                <p className="mt-1 text-xs text-white/70">
-                  Made for food businesses. Not a customer signup.
-                </p>
               </div>
 
               {/* Right Vendor Phone Mockup */}
@@ -960,9 +1238,9 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   <div className="rounded-2xl bg-[#2454EE] p-4 text-white">
                     <p className="font-display text-xs font-extrabold">RePlate</p>
                     <p className="mt-3 font-display text-2xl leading-none font-extrabold uppercase">
-                      SURPLUS
+                      LEFTOVERS
                       <br />
-                      TO SOLD.
+                      TO INCOME.
                     </p>
                     <div className="my-5 flex justify-center">
                       <StorefrontSvg className="h-24 w-32" />
@@ -972,7 +1250,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                       onClick={() => onOpenVendorModal()}
                       className="w-full rounded-full bg-[#D9FF54] py-2.5 text-[11px] font-extrabold tracking-wide text-[#101420] uppercase transition-transform hover:scale-[1.02]"
                     >
-                      REPLATE FOR VENDORS
+                      OPEN PARTNER PORTAL
                     </button>
                   </div>
                 </div>
@@ -1237,7 +1515,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   <div className="mt-3">
                     <button
                       type="button"
-                      onClick={() => onOpenVendorModal()}
+                      onClick={() => onOpenVendorContact()}
                       className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#DEFF7A] px-7 text-xs font-extrabold text-[#102B26] transition-transform hover:scale-[1.02]"
                     >
                       Join as a Food Vendor
@@ -1282,10 +1560,17 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenVendorModal()}
+                    onClick={() => onOpenVendorContact()}
                     className="hover:text-white hover:underline"
                   >
                     Vendors
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAdmin()}
+                    className="hover:text-white hover:underline"
+                  >
+                    Admin
                   </button>
                   <button
                     type="button"

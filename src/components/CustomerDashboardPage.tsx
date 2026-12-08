@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpDown,
-  BadgeCheck,
   Bell,
   Clock,
-  Compass,
   Heart,
   Home,
+  Info,
   LogOut,
   Map as MapIcon,
   MapPin,
@@ -16,13 +14,13 @@ import {
   ReceiptText,
   Search,
   Sparkles,
-  Timer,
+  Star,
   Trash2,
   User as UserIcon,
   UtensilsCrossed,
   X,
-  Zap,
 } from 'lucide-react';
+import { BookingConfirmationView, FoodDetailsView } from './MealFlowViews';
 import {
   AREA_LABELS,
   AreaKey,
@@ -86,7 +84,6 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
   // Detail & confirmation sub-views
   const [selectedMealId, setSelectedMealId] = useState<string | null>(initialMealId);
-  const [detailQty, setDetailQty] = useState(1);
   const [activeConfirmation, setActiveConfirmation] = useState<Reservation | null>(null);
   const [focusedVendorForMap, setFocusedVendorForMap] = useState<string | null>(null);
 
@@ -99,6 +96,18 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   // Notifications read state
   const [readNotifIds, setReadNotifIds] = useState<string[]>([]);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+
+  // Map & Distance Calculator state
+  const [travelMode, setTravelMode] = useState<'walk' | 'cycle' | 'ride'>('walk');
+  const [originPreset, setOriginPreset] = useState('50,52');
+  const [mapOrigin, setMapOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 52 });
+  const [radiusKm, setRadiusKm] = useState(1.5);
+  const [selectedMapVendorIdx, setSelectedMapVendorIdx] = useState(0);
+
+  // My Bookings Active / Past tabs + Rating state
+  const [bookingsSubTab, setBookingsSubTab] = useState<'active' | 'past'>('active');
+  const [ratedMeals, setRatedMeals] = useState<Record<string, number>>({});
+  const [ratingOpenId, setRatingOpenId] = useState<string | null>(null);
 
   // Live countdown ticker for Food Details
   const [secondsLeft, setSecondsLeft] = useState(4722); // 01h 18m 42s
@@ -114,7 +123,6 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
     if (initialMealId) {
       setSelectedMealId(initialMealId);
       setActiveConfirmation(null);
-      setDetailQty(1);
     }
   }, [initialMealId]);
 
@@ -122,13 +130,83 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
     setActiveTab(initialTab);
   }, [initialTab]);
 
-  const formatCountdown = (totalSecs: number) => {
-    const h = Math.floor(totalSecs / 3600);
-    const m = Math.floor((totalSecs % 3600) / 60);
-    const s = totalSecs % 60;
-    const pad = (n: number) => String(n).padStart(2, '0');
-    return `${pad(h)}h ${pad(m)}m ${pad(s)}s`;
-  };
+  const activeBookings = useMemo(
+    () => reservations.filter((r) => r.status !== 'collected'),
+    [reservations]
+  );
+
+  const pastBookings = useMemo(
+    () => reservations.filter((r) => r.status === 'collected'),
+    [reservations]
+  );
+
+  const mapVendors = useMemo(() => {
+    const slots = [
+      {
+        mealId: 'meal-1',
+        name: 'Hostel 4 Annapurna Mess',
+        shortPin: 'Hostel 4',
+        subtitle: 'Dal & Roti Thali',
+        x: 22,
+        y: 22,
+        pinClass: 'bg-[#E3FF78] text-[#214B38]',
+      },
+      {
+        mealId: 'meal-5',
+        name: 'Campus Chai Adda',
+        shortPin: 'Chai Adda',
+        subtitle: 'Samosa & Chai',
+        x: 34,
+        y: 76,
+        pinClass: 'bg-white text-[#214B38]',
+      },
+      {
+        mealId: 'meal-2',
+        name: 'Crumb & Crust Bakehouse',
+        shortPin: 'Crumb & Crust',
+        subtitle: 'Butter Croissants',
+        x: 78,
+        y: 20,
+        pinClass: 'bg-[#F58DB8] text-[#0A3826]',
+      },
+      {
+        mealId: 'meal-3',
+        name: 'Spice Route Kitchen',
+        shortPin: 'Spice Route',
+        subtitle: 'Veg Dum Biryani',
+        x: 80,
+        y: 78,
+        pinClass: 'bg-[#ED8668] text-[#0A3826]',
+      },
+    ];
+
+    return slots.map((slot) => {
+      const matchedMeal = meals.find((m) => m.id === slot.mealId) || meals[0];
+      const dx = slot.x - mapOrigin.x;
+      const dy = slot.y - mapOrigin.y;
+      const km = Math.max(0.08, Math.sqrt(dx * dx + dy * dy) * 0.022);
+      const speedKmh = travelMode === 'walk' ? 5 : travelMode === 'cycle' ? 15 : 25;
+      const mins = Math.max(1, Math.round((km / speedKmh) * 60));
+      const modeName = travelMode === 'walk' ? 'walk' : travelMode === 'cycle' ? 'cycle' : 'ride';
+      return {
+        ...slot,
+        meal: matchedMeal,
+        price: matchedMeal?.replatePrice ?? 65,
+        km,
+        mins,
+        modeName,
+      };
+    });
+  }, [meals, mapOrigin, travelMode]);
+
+  useEffect(() => {
+    if (focusedVendorForMap) {
+      const idx = mapVendors.findIndex((v) =>
+        v.name.toLowerCase().includes(focusedVendorForMap.toLowerCase().split('•')[0].trim())
+      );
+      if (idx >= 0) setSelectedMapVendorIdx(idx);
+    }
+  }, [focusedVendorForMap, mapVendors]);
 
   const selectedMeal = useMemo(
     () => (selectedMealId ? meals.find((m) => m.id === selectedMealId) || null : null),
@@ -250,15 +328,14 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
   const openMealDetails = (meal: SurplusMeal) => {
     setSelectedMealId(meal.id);
-    setDetailQty(1);
     setActiveConfirmation(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const handleClaimFromDetail = () => {
-    if (!selectedMeal || selectedMeal.platesLeft <= 0) return;
-    const qty = Math.min(detailQty, selectedMeal.platesLeft);
-    const newReservation = onReserveMeal(selectedMeal, qty);
+  const handleClaimFromDetail = (meal: SurplusMeal, qty: number) => {
+    if (meal.platesLeft <= 0) return;
+    const safeQty = Math.min(qty, meal.platesLeft);
+    const newReservation = onReserveMeal(meal, safeQty);
     setActiveConfirmation(newReservation);
     setSelectedMealId(null);
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -285,7 +362,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       id: 'bookings',
       label: 'My Bookings',
       icon: <ReceiptText className="h-4 w-4" />,
-      badge: reservations.length > 0 ? reservations.length : undefined,
+      badge: activeBookings.length > 0 ? activeBookings.length : undefined,
     },
     { id: 'favorites', label: 'Favorites', icon: <Heart className="h-4 w-4" /> },
     {
@@ -399,357 +476,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
     </div>
   );
 
-  // Sub-view 1: Booking Confirmation (Matching Screen 2 of attachment 2)
-  const renderBookingConfirmation = (reservation: Reservation) => {
-    const meal = meals.find((m) => m.id === reservation.mealId);
-    const digits = reservation.code.replace(/[^0-9]/g, '').slice(0, 4).padEnd(4, '0').split('');
-    const mealImage = reservation.imageUrl || meal?.imageUrl;
 
-    return (
-      <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b-2 border-[#214B38] bg-[#F4EFDF] px-4 py-3 sm:px-8">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveConfirmation(null);
-              handleTabChange('explore');
-            }}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#214B38] bg-white px-4 py-1.5 text-xs font-bold text-[#214B38] hover:bg-[#FAFFE3]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Deals</span>
-          </button>
-          <button
-            type="button"
-            onClick={onBackToLanding}
-            className="text-xs font-bold text-[#214B38] hover:underline"
-          >
-            Public Site ↗
-          </button>
-        </header>
-
-        <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-8 sm:px-8">
-          <div className="w-full overflow-hidden rounded-[24px] border-2 border-[#214B38] bg-white">
-            {/* Lime Confirmation Banner */}
-            <div className="flex items-center justify-between gap-4 border-b-2 border-[#214B38] bg-[#E3FF78] p-6">
-              <div className="flex flex-col gap-1.5">
-                <span className="inline-flex self-start rounded-full border border-[#214B38] bg-white px-3 py-0.5 text-[11px] font-bold tracking-wide text-[#214B38] uppercase">
-                  RESERVATION CONFIRMED
-                </span>
-                <h1 className="font-archivo text-2xl leading-tight text-[#214B38] uppercase sm:text-[2.25rem]">
-                  MEAL SAVED! GO GRAB IT.
-                </h1>
-              </div>
-              <BadgeCheck className="h-10 w-10 shrink-0 text-[#214B38]" aria-hidden="true" />
-            </div>
-
-            <div className="flex flex-col gap-6 p-6 sm:p-8">
-              {/* 4-Digit Pickup Code Ticket */}
-              <div className="flex flex-col items-center gap-3 rounded-[20px] border-2 border-dashed border-[#214B38] bg-[#F4EFDF] p-6 text-center">
-                <span className="text-xs font-bold tracking-wide text-[#002B74] uppercase">
-                  YOUR 4-DIGIT PICKUP CODE
-                </span>
-                <div
-                  className="flex items-center gap-2.5 tabular-nums sm:gap-3"
-                  aria-label={`Pickup code ${digits.join(' ')}`}
-                >
-                  {digits.map((digit, idx) => (
-                    <span
-                      key={idx}
-                      className="flex h-14 w-14 items-center justify-center rounded-[14px] border-2 border-[#214B38] bg-white font-archivo text-3xl text-[#214B38] sm:h-16 sm:w-16 sm:text-4xl"
-                    >
-                      {digit}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-xs font-medium text-[#49473B] sm:text-sm">
-                  Show this code at the counter when collecting your meal.
-                </p>
-              </div>
-
-              {/* Meal & Pickup Summary */}
-              <div className="flex items-center gap-4 rounded-[16px] border-2 border-[#214B38] bg-[#FAF7EE] p-4">
-                {mealImage && !imgErrors[`conf-${reservation.id}`] ? (
-                  <img
-                    src={mealImage}
-                    alt={reservation.dishName}
-                    referrerPolicy="no-referrer"
-                    onError={() =>
-                      setImgErrors((prev) => ({ ...prev, [`conf-${reservation.id}`]: true }))
-                    }
-                    className="h-20 w-20 shrink-0 rounded-[12px] border border-[#214B38] object-cover"
-                  />
-                ) : (
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-[12px] border border-[#214B38] bg-[#E3FF78] p-2 text-center text-xs font-bold text-[#214B38]">
-                    RePlate
-                  </div>
-                )}
-                <div className="flex flex-1 flex-col gap-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-base font-extrabold text-[#214B38]">
-                      {reservation.dishName} (x{reservation.quantity})
-                    </h2>
-                    <span className="font-display text-lg font-extrabold text-[#214B38] tabular-nums">
-                      ₹{reservation.totalPrice}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#49473B] sm:text-sm">
-                    {reservation.vendorName} • {reservation.neighborhood}
-                    {meal ? ` • ${meal.distanceKm} km away` : ''}
-                  </p>
-                  <p className="text-xs font-bold text-[#3567D6] tabular-nums">
-                    Collect by {reservation.pickupWindow.replace('Pickup by ', 'Today, ')}
-                  </p>
-                </div>
-              </div>
-
-              {/* Pickup Instructions */}
-              <div className="flex flex-col gap-1">
-                <h3 className="font-display text-sm font-extrabold text-[#214B38]">
-                  Pickup Instructions
-                </h3>
-                <p className="text-sm leading-relaxed text-[#49473B]">
-                  1. Arrive at {reservation.vendorName} ({reservation.neighborhood}) during{' '}
-                  {reservation.pickupWindow}. 2. Share code{' '}
-                  <span className="font-mono font-bold text-[#214B38]">{digits.join('')}</span>{' '}
-                  with the counter staff. 3. Bring your own bag if possible—let&apos;s keep waste
-                  low!
-                </p>
-              </div>
-
-              {/* Actions */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFocusedVendorForMap(reservation.vendorName);
-                    setActiveConfirmation(null);
-                    setActiveTab('map');
-                  }}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#214B38] bg-white px-5 py-2.5 text-sm font-bold text-[#214B38] hover:bg-[#F4EFDF]"
-                >
-                  <Compass className="h-4 w-4" />
-                  <span>Get Directions</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveConfirmation(null);
-                    setActiveTab('bookings');
-                  }}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#214B38] bg-[#214B38] px-5 py-2.5 text-sm font-bold text-white hover:opacity-95"
-                >
-                  <span>View My Bookings</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  };
-
-  // Sub-view 2: Food Details (Matching Screen 1 of attachment 2)
-  const renderFoodDetails = (meal: SurplusMeal) => {
-    const discountPct = getDiscountPct(meal);
-    const isFav = favoriteIds.includes(meal.id);
-    const soldOut = meal.platesLeft <= 0;
-
-    return (
-      <div className="flex flex-1 flex-col">
-        {/* Contextual Detail Header */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b-2 border-[#214B38] bg-[#F4EFDF] px-4 py-3 sm:px-8">
-          <button
-            type="button"
-            onClick={() => setSelectedMealId(null)}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#214B38] bg-white px-4 py-1.5 text-xs font-bold text-[#214B38] hover:bg-[#FAFFE3]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to Deals</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onToggleFavorite(meal.id)}
-            aria-label={isFav ? 'Remove from favorites' : 'Save to favorites'}
-            aria-pressed={isFav}
-            className={`inline-flex items-center gap-1.5 rounded-full border-2 border-[#214B38] px-4 py-1.5 text-xs font-bold transition-colors ${
-              isFav ? 'bg-[#FFD9E5] text-[#214B38]' : 'bg-white text-[#214B38] hover:bg-[#FFD9E5]'
-            }`}
-          >
-            <Heart className={`h-4 w-4 ${isFav ? 'fill-[#214B38]' : ''}`} />
-            <span>{isFav ? 'Saved' : 'Save Meal'}</span>
-          </button>
-        </header>
-
-        <main className="mx-auto grid w-full max-w-6xl grid-cols-1 items-start gap-8 px-4 py-8 sm:px-8 lg:grid-cols-12">
-          {/* Left Column: Photo, Story & Vendor Info */}
-          <div className="flex flex-col gap-6 lg:col-span-7">
-            <div className="relative overflow-hidden rounded-[20px] border-2 border-[#214B38] bg-white">
-              {!imgErrors[`detail-${meal.id}`] ? (
-                <img
-                  src={meal.imageUrl}
-                  alt={meal.dishName}
-                  referrerPolicy="no-referrer"
-                  onError={() => setImgErrors((prev) => ({ ...prev, [`detail-${meal.id}`]: true }))}
-                  className="h-72 w-full object-cover sm:h-96"
-                />
-              ) : (
-                <div className="flex h-72 w-full items-center justify-center bg-[#FAFFE3] p-6 text-center font-archivo text-2xl text-[#214B38] sm:h-96">
-                  {meal.dishName}
-                </div>
-              )}
-              <span className="absolute top-4 left-4 inline-flex -rotate-2 items-center rounded-[8px] border-2 border-[#214B38] bg-[#E3FF78] px-3 py-1 text-sm font-bold text-[#214B38] tabular-nums">
-                -{discountPct}% OFF
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-full border border-[#214B38] bg-[#CDFBE1] px-3 py-0.5 text-xs font-bold text-[#0A3826]">
-                  {meal.isVeg ? 'Pure Veg' : 'Non-Veg'}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-[#214B38] bg-white px-3 py-0.5 text-xs font-bold text-[#214B38]">
-                  {meal.vendorType}
-                </span>
-                <span className="inline-flex items-center rounded-full border border-[#3567D6] bg-white px-3 py-0.5 text-xs font-bold text-[#3567D6]">
-                  Verified {meal.vendorType} Partner
-                </span>
-              </div>
-
-              <h1
-                className="font-archivo text-3xl leading-[1.05] text-[#214B38] uppercase sm:text-[2.5rem]"
-                style={{ textWrap: 'balance' }}
-              >
-                {meal.dishName}
-              </h1>
-
-              <p className="text-base leading-relaxed text-[#49473B]">{meal.description}</p>
-            </div>
-
-            {/* Vendor Card */}
-            <section
-              aria-label="Vendor details"
-              className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border-2 border-[#214B38] bg-white p-5 sm:p-6"
-            >
-              <div className="flex flex-col gap-1">
-                <span className="text-[11px] font-bold tracking-wide text-[#002B74] uppercase">
-                  Verified Food Partner
-                </span>
-                <h2 className="font-display text-lg font-extrabold text-[#214B38]">
-                  {meal.vendorName}
-                </h2>
-                <p className="text-sm text-[#49473B]">
-                  {meal.neighborhood} • {meal.distanceKm} km from your location
-                </p>
-              </div>
-              <div className="shrink-0 rounded-[12px] border border-[#214B38] bg-[#FAFFE3] px-4 py-2 text-right">
-                <p className="font-display text-lg font-extrabold text-[#214B38] tabular-nums">
-                  {meal.rating ?? 4.8} ★
-                </p>
-                <p className="text-xs font-bold text-[#49473B] tabular-nums">
-                  {meal.pickupsCount ?? 142} pickups
-                </p>
-              </div>
-            </section>
-          </div>
-
-          {/* Right Column: Claim Meal Booking Panel */}
-          <aside className="flex flex-col gap-6 rounded-[20px] border-2 border-[#214B38] bg-white p-6 lg:sticky lg:top-24 lg:col-span-5">
-            <div className="flex items-baseline justify-between border-b border-[#CBC6B7] pb-4">
-              <div className="flex items-baseline gap-2.5 tabular-nums">
-                <span className="font-archivo text-4xl text-[#214B38]">₹{meal.replatePrice}</span>
-                <span className="font-display text-lg font-bold text-[#49473B] line-through">
-                  ₹{meal.originalPrice}
-                </span>
-              </div>
-              <span className="inline-flex items-center rounded-full border border-[#214B38] bg-[#F58DB8] px-3 py-1 text-xs font-bold text-[#0A3826] tabular-nums">
-                {soldOut ? 'Sold out' : `${meal.platesLeft} portions left`}
-              </span>
-            </div>
-
-            {/* Pickup & Expiry Details */}
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3 rounded-[14px] border border-[#214B38] bg-[#F4EFDF] p-4">
-                <Clock className="h-5 w-5 shrink-0 text-[#214B38]" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-bold text-[#49473B]">Pickup Window</p>
-                  <p className="font-display text-sm font-extrabold text-[#214B38] tabular-nums">
-                    Today • {meal.pickupWindow}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-[14px] border border-[#3567D6] bg-[#EEF0FF] p-4">
-                <Timer className="h-5 w-5 shrink-0 text-[#3567D6]" aria-hidden="true" />
-                <div>
-                  <p className="text-xs font-bold text-[#002B74]">Expires In</p>
-                  <p className="font-display text-sm font-extrabold text-[#002B74] tabular-nums">
-                    {formatCountdown(secondsLeft)}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Quantity Selector */}
-            {!soldOut && (
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#214B38]">Portions to reserve</span>
-                <div className="inline-flex items-center rounded-full border-2 border-[#214B38] bg-[#F4EFDF]">
-                  <button
-                    type="button"
-                    aria-label="Decrease quantity"
-                    onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                    className="flex h-10 w-10 items-center justify-center font-display text-lg font-extrabold text-[#214B38]"
-                  >
-                    −
-                  </button>
-                  <span className="w-10 text-center font-display text-base font-extrabold text-[#214B38] tabular-nums">
-                    {detailQty}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Increase quantity"
-                    onClick={() =>
-                      setDetailQty((q) => Math.min(Math.min(meal.platesLeft, 5), q + 1))
-                    }
-                    className="flex h-10 w-10 items-center justify-center font-display text-lg font-extrabold text-[#214B38]"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* Primary Claim Meal CTA */}
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                disabled={soldOut}
-                onClick={handleClaimFromDetail}
-                className={`inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#214B38] px-6 py-3.5 text-sm font-bold transition-transform ${
-                  soldOut
-                    ? 'cursor-not-allowed bg-[#EFEAD9] text-[#49473B]'
-                    : 'bg-[#E3FF78] text-[#214B38] hover:-translate-y-0.5'
-                }`}
-              >
-                <span>
-                  {soldOut
-                    ? 'All Portions Claimed'
-                    : `Claim Meal • ₹${meal.replatePrice * detailQty}`}
-                </span>
-                {!soldOut && <Zap className="h-4 w-4" aria-hidden="true" />}
-              </button>
-              <p className="text-center text-xs text-[#49473B]">
-                Generates an instant 4-digit pickup code. Collect during {meal.pickupWindow}.
-              </p>
-            </div>
-          </aside>
-        </main>
-      </div>
-    );
-  };
 
   const renderMealCard = (meal: SurplusMeal) => {
     const discountPct = getDiscountPct(meal);
@@ -876,15 +603,41 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
               onClick={() => handleTabChange('bookings')}
               className="rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-1 text-xs font-bold text-[#214B38] tabular-nums"
             >
-              Passes ({reservations.length})
+              Passes ({activeBookings.length})
             </button>
           </div>
         )}
 
         {activeConfirmation ? (
-          renderBookingConfirmation(activeConfirmation)
+          <BookingConfirmationView
+            reservation={activeConfirmation}
+            meal={meals.find((m) => m.id === activeConfirmation.mealId)}
+            secondsLeft={secondsLeft}
+            isLoggedIn
+            onBackToDeals={() => {
+              setActiveConfirmation(null);
+              handleTabChange('explore');
+            }}
+            onGetDirections={() => {
+              setFocusedVendorForMap(activeConfirmation.vendorName);
+              setActiveConfirmation(null);
+              setActiveTab('map');
+            }}
+            onViewBookings={() => {
+              setActiveConfirmation(null);
+              setActiveTab('bookings');
+            }}
+            onBackToLanding={onBackToLanding}
+          />
         ) : selectedMeal ? (
-          renderFoodDetails(selectedMeal)
+          <FoodDetailsView
+            meal={selectedMeal}
+            isFavorite={favoriteIds.includes(selectedMeal.id)}
+            secondsLeft={secondsLeft}
+            onBack={() => setSelectedMealId(null)}
+            onToggleFavorite={onToggleFavorite}
+            onClaim={handleClaimFromDetail}
+          />
         ) : (
           <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-6 sm:px-8 sm:py-8">
             {/* TAB: HOME (Customer Dashboard Feed) */}
@@ -931,23 +684,23 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                 </section>
 
                 {/* Active Reservation Banner if user has bookings */}
-                {reservations.length > 0 && (
+                {activeBookings.length > 0 && (
                   <section className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border-2 border-[#214B38] bg-[#E3FF78] p-5">
                     <div>
                       <span className="text-[11px] font-bold tracking-wide text-[#214B38] uppercase">
                         ACTIVE PICKUP PASS READY
                       </span>
                       <h2 className="font-display text-lg font-extrabold text-[#214B38]">
-                        Code {reservations[0].code} — {reservations[0].quantity} ×{' '}
-                        {reservations[0].dishName}
+                        Code {activeBookings[0].code} — {activeBookings[0].quantity} ×{' '}
+                        {activeBookings[0].dishName}
                       </h2>
                       <p className="text-xs font-medium text-[#214B38]">
-                        {reservations[0].vendorName} • {reservations[0].pickupWindow}
+                        {activeBookings[0].vendorName} • {activeBookings[0].pickupWindow}
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => setActiveConfirmation(reservations[0])}
+                      onClick={() => setActiveConfirmation(activeBookings[0])}
                       className="rounded-full border-2 border-[#214B38] bg-[#214B38] px-5 py-2 text-xs font-bold text-white"
                     >
                       Open Pickup Ticket →
@@ -962,10 +715,10 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       Active Bookings
                     </span>
                     <p className="mt-1 font-archivo text-3xl text-[#214B38] tabular-nums">
-                      {reservations.length}
+                      {activeBookings.length}
                     </p>
                     <p className="mt-0.5 text-xs text-[#49473B]">
-                      {reservations.length > 0
+                      {activeBookings.length > 0
                         ? 'Ready for counter collection'
                         : 'Claim any surplus meal below'}
                     </p>
@@ -1130,187 +883,498 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
               </>
             )}
 
-            {/* TAB: NEARBY MAP & PICKUP ZONES */}
+            {/* TAB: MAP & DISTANCE CALCULATOR */}
             {activeTab === 'map' && (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#214B38] pb-4">
                   <div>
-                    <h1 className="font-archivo text-3xl text-[#214B38] uppercase">
-                      NEARBY PICKUP ZONES.
+                    <span className="inline-flex items-center rounded-full border border-[#3567D6] bg-white px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#3567D6] uppercase">
+                      LIVE DISTANCE &amp; ETA
+                    </span>
+                    <h1 className="mt-1 font-archivo text-2xl leading-none text-[#214B38] uppercase sm:text-3xl">
+                      MAP &amp; DISTANCE CALCULATOR
                     </h1>
-                    <p className="text-sm text-[#49473B]">
-                      {focusedVendorForMap
-                        ? `Directions highlight for ${focusedVendorForMap}`
-                        : `Food partners ranked by walking distance from ${areaZone}.`}
-                    </p>
                   </div>
-                  {focusedVendorForMap && (
-                    <button
-                      type="button"
-                      onClick={() => setFocusedVendorForMap(null)}
-                      className="rounded-full border border-[#214B38] bg-white px-4 py-1.5 text-xs font-bold text-[#214B38]"
-                    >
-                      Show all zones
-                    </button>
-                  )}
-                </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                  {(['campus', 'koramangala', 'indiranagar'] as AreaKey[]).map((zoneKey) => {
-                    const zoneMeals = meals.filter((m) => m.area === zoneKey);
-                    return (
-                      <section
-                        key={zoneKey}
-                        className="flex flex-col gap-3 rounded-[20px] border-2 border-[#214B38] bg-white p-5"
-                      >
-                        <div className="flex items-center justify-between border-b border-[#CBC6B7] pb-3">
-                          <div>
-                            <span className="text-[11px] font-bold text-[#3567D6] uppercase">
-                              {zoneKey === 'campus'
-                                ? '0.2 – 0.4 km walk'
-                                : zoneKey === 'koramangala'
-                                ? '0.6 – 0.9 km walk'
-                                : '1.1 – 1.4 km ride'}
-                            </span>
-                            <h2 className="font-display text-base font-extrabold text-[#214B38]">
-                              {AREA_LABELS[zoneKey]}
-                            </h2>
-                          </div>
-                          <span className="rounded-full border border-[#214B38] bg-[#E3FF78] px-2.5 py-0.5 text-xs font-bold text-[#214B38] tabular-nums">
-                            {zoneMeals.length}
+                  {/* Travel Mode Selector */}
+                  <div
+                    role="group"
+                    aria-label="Travel mode"
+                    className="inline-flex gap-1 rounded-full border-2 border-[#214B38] bg-white p-1"
+                  >
+                    {(
+                      [
+                        { id: 'walk', label: 'Walk' },
+                        { id: 'cycle', label: 'Cycle' },
+                        { id: 'ride', label: 'Scooter' },
+                      ] as const
+                    ).map((mode) => {
+                      const active = travelMode === mode.id;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() => setTravelMode(mode.id)}
+                          aria-pressed={active}
+                          className={`rounded-full px-4 py-1 text-xs font-bold transition-colors ${
+                            active
+                              ? 'bg-[#214B38] text-white'
+                              : 'text-[#214B38] hover:bg-[#F4EFDF]'
+                          }`}
+                        >
+                          {mode.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </header>
+
+                <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+                  {/* Left Controls & Live Distance List */}
+                  <section
+                    aria-label="Origin and distance list"
+                    className="flex flex-col gap-4 lg:col-span-5"
+                  >
+                    {/* Origin & Radius Box */}
+                    <div className="flex flex-col gap-3 rounded-[16px] border-2 border-[#214B38] bg-white p-4">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-[11px] font-bold text-[#214B38] uppercase">
+                          Starting Point (or click map)
+                        </span>
+                        <select
+                          value={originPreset}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setOriginPreset(val);
+                            const [px, py] = val.split(',').map(Number);
+                            if (Number.isFinite(px) && Number.isFinite(py)) {
+                              setMapOrigin({ x: px, y: py });
+                            }
+                          }}
+                          className="w-full rounded-[12px] border-2 border-[#214B38] bg-[#F4EFDF] px-3.5 py-2 text-sm font-bold text-[#214B38] focus:border-[#3567D6] focus:outline-none"
+                        >
+                          <option value="50,52">Campus Gate 2 (Current)</option>
+                          <option value="24,26">Hostel 4 Courtyard</option>
+                          <option value="65,34">Central Library Lawn</option>
+                          <option value="78,74">Koramangala 4th Block</option>
+                          <option value="custom">Custom Map Pin ({Math.round(mapOrigin.x)}%, {Math.round(mapOrigin.y)}%)</option>
+                        </select>
+                      </label>
+
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="text-xs font-bold text-[#214B38]">Max Radius</span>
+                        <span className="text-xs font-bold text-[#3567D6] tabular-nums">
+                          {radiusKm.toFixed(2).replace(/\.00$/, '')} km
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0.5"
+                        max="2.5"
+                        step="0.25"
+                        value={radiusKm}
+                        aria-label="Maximum distance radius in kilometers"
+                        onChange={(e) => setRadiusKm(Number(e.target.value))}
+                        className="w-full accent-[#214B38]"
+                      />
+                    </div>
+
+                    {/* Selected Route Lime Card */}
+                    {mapVendors[selectedMapVendorIdx] && (
+                      <div className="flex items-center justify-between gap-3 rounded-[16px] border-2 border-[#214B38] bg-[#E3FF78] p-4">
+                        <div className="min-w-0">
+                          <span className="text-[11px] font-bold tracking-wide text-[#214B38] uppercase">
+                            Selected Route
                           </span>
+                          <h2 className="truncate font-display text-base font-extrabold text-[#214B38]">
+                            {mapVendors[selectedMapVendorIdx].name}
+                          </h2>
+                          <p className="text-xs font-bold text-[#214B38] tabular-nums">
+                            {mapVendors[selectedMapVendorIdx].km.toFixed(2)} km •{' '}
+                            {mapVendors[selectedMapVendorIdx].mins} min{' '}
+                            {mapVendors[selectedMapVendorIdx].modeName}
+                          </p>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => openMealDetails(mapVendors[selectedMapVendorIdx].meal)}
+                          className="shrink-0 rounded-full bg-[#214B38] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
+                        >
+                          Claim ₹{mapVendors[selectedMapVendorIdx].price} →
+                        </button>
+                      </div>
+                    )}
 
-                        <div className="flex flex-col gap-2.5">
-                          {zoneMeals.map((meal) => {
-                            const highlighted =
-                              focusedVendorForMap &&
-                              meal.vendorName.toLowerCase() === focusedVendorForMap.toLowerCase();
-                            return (
-                              <button
-                                key={meal.id}
-                                type="button"
-                                onClick={() => openMealDetails(meal)}
-                                className={`flex items-center justify-between gap-2 rounded-[12px] border p-3 text-left transition-colors ${
-                                  highlighted
-                                    ? 'border-2 border-[#3567D6] bg-[#EEF0FF]'
-                                    : 'border-[#CBC6B7] bg-[#FAF7EE] hover:border-[#214B38]'
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <p className="truncate text-xs font-extrabold text-[#214B38]">
-                                    {meal.vendorName}
-                                  </p>
-                                  <p className="truncate text-[11px] text-[#49473B]">
-                                    {meal.neighborhood} · {meal.dishName}
-                                  </p>
-                                </div>
-                                <span className="shrink-0 font-mono text-xs font-bold text-[#214B38] tabular-nums">
-                                  {meal.distanceKm} km
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    );
-                  })}
+                    {/* Vendor Distance Cards */}
+                    <div className="flex flex-col gap-2.5">
+                      {mapVendors.map((v, idx) => {
+                        const selected = idx === selectedMapVendorIdx;
+                        const inRange = v.km <= radiusKm;
+                        return (
+                          <button
+                            key={v.mealId}
+                            type="button"
+                            onClick={() => setSelectedMapVendorIdx(idx)}
+                            className={`flex items-center justify-between gap-3 rounded-[16px] border-2 border-[#214B38] p-3.5 text-left transition-colors ${
+                              selected
+                                ? 'bg-[#FAFFE3]'
+                                : inRange
+                                ? 'bg-white hover:bg-[#FAF7EE]'
+                                : 'bg-white/75 opacity-65 hover:opacity-100'
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-display text-sm font-extrabold text-[#214B38]">
+                                {v.name}
+                              </p>
+                              <p className="truncate text-xs text-[#49473B]">
+                                {v.subtitle} • ₹{v.price}
+                                {!inRange && ' (Outside radius)'}
+                              </p>
+                            </div>
+                            <span className="shrink-0 rounded-full border border-[#214B38] bg-white px-3 py-0.5 text-xs font-bold text-[#214B38] tabular-nums">
+                              {v.km.toFixed(2)} km
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  {/* Right Interactive Map Canvas with Dotted Route & Distance Pill */}
+                  <section
+                    aria-label="Interactive distance map"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      const nx = Math.min(
+                        92,
+                        Math.max(8, ((e.clientX - rect.left) / rect.width) * 100)
+                      );
+                      const ny = Math.min(
+                        90,
+                        Math.max(10, ((e.clientY - rect.top) / rect.height) * 100)
+                      );
+                      setMapOrigin({ x: nx, y: ny });
+                      setOriginPreset('custom');
+                    }}
+                    className="bg-explore-grid relative flex min-h-[440px] cursor-crosshair flex-col justify-between overflow-hidden rounded-[20px] border-2 border-[#214B38] bg-white p-5 lg:col-span-7"
+                  >
+                    <div className="pointer-events-none z-10 flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full border-2 border-[#214B38] bg-white px-3.5 py-1 text-xs font-bold text-[#214B38]">
+                        Click anywhere on map to move origin
+                      </span>
+                      {mapVendors[selectedMapVendorIdx] && (
+                        <span className="rounded-full border-2 border-[#214B38] bg-[#3567D6] px-3.5 py-1 text-xs font-bold text-white tabular-nums">
+                          {mapVendors[selectedMapVendorIdx].km.toFixed(2)} km •{' '}
+                          {mapVendors[selectedMapVendorIdx].mins} min{' '}
+                          {mapVendors[selectedMapVendorIdx].modeName}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* SVG Dotted Route & Radius Overlay */}
+                    <svg
+                      viewBox="0 0 100 100"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    >
+                      <circle
+                        cx={mapOrigin.x}
+                        cy={mapOrigin.y}
+                        r={radiusKm * 21}
+                        fill="rgba(227, 255, 120, 0.22)"
+                        stroke="#214B38"
+                        strokeWidth="0.45"
+                        strokeDasharray="1.5 1.5"
+                      />
+                      {mapVendors[selectedMapVendorIdx] && (
+                        <line
+                          x1={mapOrigin.x}
+                          y1={mapOrigin.y}
+                          x2={mapVendors[selectedMapVendorIdx].x}
+                          y2={mapVendors[selectedMapVendorIdx].y}
+                          stroke="#3567D6"
+                          strokeWidth="0.9"
+                          strokeDasharray="2 2"
+                          strokeLinecap="round"
+                        />
+                      )}
+                    </svg>
+
+                    {/* Pins Layer */}
+                    <div className="relative my-4 flex-1">
+                      <div
+                        style={{ left: `${mapOrigin.x}%`, top: `${mapOrigin.y}%` }}
+                        className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#214B38] bg-[#3567D6] px-3 py-0.5 text-xs font-bold text-white shadow-sm"
+                      >
+                        You
+                      </div>
+
+                      {mapVendors.map((v, idx) => {
+                        const selected = idx === selectedMapVendorIdx;
+                        return (
+                          <button
+                            key={v.mealId}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedMapVendorIdx(idx);
+                            }}
+                            style={{ left: `${v.x}%`, top: `${v.y}%` }}
+                            className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#214B38] px-3 py-1 text-xs font-bold whitespace-nowrap tabular-nums transition-transform hover:scale-105 ${
+                              v.pinClass
+                            } ${selected ? 'ring-3 ring-[#3567D6]' : ''}`}
+                          >
+                            {v.shortPin} • ₹{v.price}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="pointer-events-none z-10 flex items-center justify-between">
+                      <span className="rounded-full border border-[#214B38] bg-white px-3 py-0.5 text-xs text-[#49473B]">
+                        OpenStreetMap • Straight-line &amp; walking ETA
+                      </span>
+                    </div>
+                  </section>
                 </div>
               </>
             )}
 
-            {/* TAB: MY BOOKINGS */}
+            {/* TAB: MY BOOKINGS (ACTIVE / PAST) */}
             {activeTab === 'bookings' && (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-4">
+                <header className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#214B38] pb-4">
                   <div>
-                    <h1 className="font-archivo text-3xl text-[#214B38] uppercase">
-                      MY BOOKINGS &amp; PICKUP CODES.
+                    <span className="inline-flex items-center rounded-full border border-[#3567D6] bg-white px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-[#3567D6] uppercase">
+                      PICKUP PASSES
+                    </span>
+                    <h1 className="mt-1 font-archivo text-2xl leading-none text-[#214B38] uppercase sm:text-3xl">
+                      MY BOOKINGS
                     </h1>
-                    <p className="text-sm text-[#49473B]">
-                      Show your 4-digit pickup code at the partner counter before pickup closes.
-                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleTabChange('explore')}
-                    className="rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-5 py-2 text-xs font-bold text-[#214B38]"
-                  >
-                    Reserve Another Plate
-                  </button>
-                </div>
 
-                {reservations.length === 0 ? (
-                  <div className="rounded-[20px] border-2 border-[#214B38] bg-white p-10 text-center">
-                    <p className="font-display text-xl font-extrabold text-[#214B38]">
-                      No active meal reservations yet
-                    </p>
-                    <p className="mt-1 text-sm text-[#49473B]">
-                      Pick any surplus meal from Explore Food to generate your 4-digit pickup pass.
-                    </p>
+                  <div
+                    role="tablist"
+                    aria-label="Booking status filter"
+                    className="inline-flex gap-1 rounded-full border-2 border-[#214B38] bg-white p-1"
+                  >
                     <button
                       type="button"
-                      onClick={() => handleTabChange('explore')}
-                      className="mt-5 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-2.5 text-xs font-bold text-[#214B38]"
+                      role="tab"
+                      aria-selected={bookingsSubTab === 'active'}
+                      onClick={() => setBookingsSubTab('active')}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold tabular-nums transition-colors ${
+                        bookingsSubTab === 'active'
+                          ? 'bg-[#214B38] text-white'
+                          : 'text-[#214B38] hover:bg-[#F4EFDF]'
+                      }`}
                     >
-                      Explore Surplus Food →
+                      Active ({activeBookings.length})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={bookingsSubTab === 'past'}
+                      onClick={() => setBookingsSubTab('past')}
+                      className={`rounded-full px-4 py-1.5 text-xs font-bold tabular-nums transition-colors ${
+                        bookingsSubTab === 'past'
+                          ? 'bg-[#214B38] text-white'
+                          : 'text-[#214B38] hover:bg-[#F4EFDF]'
+                      }`}
+                    >
+                      Past ({pastBookings.length})
                     </button>
                   </div>
-                ) : (
-                  <div className="flex flex-col gap-4">
-                    {reservations.map((res) => (
-                      <div
-                        key={res.id}
-                        className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border-2 border-[#214B38] bg-white p-5"
-                      >
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-0.5 font-mono text-xs font-bold text-[#214B38]">
-                              CODE: {res.code}
-                            </span>
-                            <span className="text-xs font-bold text-[#3567D6]">
-                              {res.pickupWindow}
-                            </span>
-                          </div>
-                          <h2 className="font-display text-lg font-extrabold text-[#214B38]">
-                            {res.quantity} × {res.dishName}
-                          </h2>
-                          <p className="text-sm text-[#49473B]">
-                            {res.vendorName} • {res.neighborhood}
-                          </p>
-                        </div>
+                </header>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                          <div className="text-right">
-                            <p className="text-[11px] font-bold text-[#49473B] uppercase">
-                              Pay at pickup
-                            </p>
-                            <p className="font-display text-xl font-extrabold text-[#214B38] tabular-nums">
-                              ₹{res.totalPrice}
-                            </p>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveConfirmation(res)}
-                            className="rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-2 text-xs font-bold text-[#214B38]"
-                          >
-                            View Ticket
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => onCancelReservation(res.id)}
-                            aria-label={`Release reservation ${res.code}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-[#214B38] bg-[#F4EFDF] px-3.5 py-2 text-xs font-bold text-[#214B38] hover:bg-[#FFEDE8] hover:text-[#99452C]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                            <span>Release</span>
-                          </button>
-                        </div>
+                {bookingsSubTab === 'active' ? (
+                  <section role="tabpanel" className="flex flex-col gap-5">
+                    {activeBookings.length === 0 ? (
+                      <div className="rounded-[20px] border-2 border-[#214B38] bg-white p-10 text-center">
+                        <p className="font-display text-xl font-extrabold text-[#214B38]">
+                          No active pickup passes right now
+                        </p>
+                        <p className="mt-1 text-sm text-[#49473B]">
+                          Reserve any nearby surplus meal from Explore Food to get a 4-digit pickup
+                          code.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => handleTabChange('explore')}
+                          className="mt-5 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-2.5 text-xs font-bold text-[#214B38]"
+                        >
+                          Explore Surplus Food →
+                        </button>
                       </div>
-                    ))}
-                  </div>
+                    ) : (
+                      activeBookings.map((res) => {
+                        const mealRef = meals.find((m) => m.id === res.mealId);
+                        const pinFour = res.code.replace(/[^0-9]/g, '').padStart(4, '0');
+                        const hrs = Math.floor(secondsLeft / 3600);
+                        const mins = Math.floor((secondsLeft % 3600) / 60);
+                        return (
+                          <article
+                            key={res.id}
+                            className="overflow-hidden rounded-[22px] border-2 border-[#214B38] bg-white"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#214B38] bg-[#E3FF78] px-5 py-2.5">
+                              <span className="text-xs font-bold tracking-wide text-[#214B38] uppercase">
+                                READY FOR COLLECTION
+                              </span>
+                              <span className="text-xs font-bold text-[#214B38] tabular-nums">
+                                Expires in {String(hrs).padStart(2, '0')}h{' '}
+                                {String(mins).padStart(2, '0')}m
+                              </span>
+                            </div>
+
+                            <div className="flex flex-col justify-between gap-6 p-5 sm:flex-row sm:items-center sm:p-6">
+                              <div className="flex items-center gap-4">
+                                <img
+                                  src={res.imageUrl || mealRef?.imageUrl}
+                                  alt={res.dishName}
+                                  referrerPolicy="no-referrer"
+                                  className="h-24 w-24 shrink-0 rounded-[14px] border-2 border-[#214B38] object-cover"
+                                />
+                                <div className="flex flex-col gap-1">
+                                  <h2 className="font-display text-lg font-extrabold text-[#214B38]">
+                                    {res.dishName} (x{res.quantity})
+                                  </h2>
+                                  <p className="text-sm text-[#49473B]">
+                                    {res.vendorName} • {mealRef?.distanceKm ?? 0.3} km away
+                                  </p>
+                                  <p className="text-xs font-bold text-[#3567D6] tabular-nums">
+                                    {res.pickupWindow} • ₹{res.totalPrice}
+                                  </p>
+                                  <div className="mt-1.5 flex flex-wrap gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setActiveConfirmation(res)}
+                                      className="rounded-full border border-[#214B38] bg-[#F4EFDF] px-3.5 py-1 text-xs font-bold text-[#214B38] hover:bg-[#E3FF78]"
+                                    >
+                                      View Full Pass
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => onCancelReservation(res.id)}
+                                      aria-label={`Release reservation ${pinFour}`}
+                                      className="inline-flex items-center gap-1 rounded-full border border-[#CBC6B7] bg-white px-3 py-1 text-xs font-bold text-[#49473B] hover:border-[#99452C] hover:bg-[#FFEDE8] hover:text-[#99452C]"
+                                    >
+                                      <Trash2 className="h-3 w-3" />
+                                      <span>Release</span>
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="shrink-0 rounded-[20px] border-2 border-dashed border-[#214B38] bg-[#F4EFDF] px-7 py-4 text-center">
+                                <span className="text-[11px] font-bold tracking-wide text-[#002B74] uppercase">
+                                  PICKUP CODE
+                                </span>
+                                <p className="mt-0.5 font-archivo text-4xl leading-none text-[#214B38] tabular-nums">
+                                  {pinFour}
+                                </p>
+                              </div>
+                            </div>
+                          </article>
+                        );
+                      })
+                    )}
+
+                    <div className="flex items-start gap-3 rounded-[16px] border border-[#3567D6] bg-[#EEF0FF] p-4">
+                      <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#3567D6]" />
+                      <p className="text-sm text-[#002B74]">
+                        Please collect your meal before 9:30 PM. Uncollected no-shows trigger a
+                        24-hour reservation cooldown so surplus food isn&apos;t wasted.
+                      </p>
+                    </div>
+                  </section>
+                ) : (
+                  <section role="tabpanel" className="flex flex-col gap-4">
+                    {pastBookings.length === 0 ? (
+                      <div className="rounded-[20px] border-2 border-[#214B38] bg-white p-10 text-center">
+                        <p className="font-display text-lg font-extrabold text-[#214B38]">
+                          No past pickups yet
+                        </p>
+                      </div>
+                    ) : (
+                      pastBookings.map((res) => {
+                        const givenRating = ratedMeals[res.id] || res.ratingGiven;
+                        const mealRef = meals.find((m) => m.id === res.mealId);
+                        return (
+                          <article
+                            key={res.id}
+                            className="flex flex-col gap-3 rounded-[16px] border-2 border-[#214B38] bg-white p-4 sm:p-5"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-4">
+                              <div className="flex items-center gap-4">
+                                <img
+                                  src={res.imageUrl || mealRef?.imageUrl}
+                                  alt={res.dishName}
+                                  referrerPolicy="no-referrer"
+                                  className="h-16 w-16 shrink-0 rounded-[8px] border border-[#214B38] object-cover"
+                                />
+                                <div>
+                                  <h2 className="font-display text-base font-extrabold text-[#214B38]">
+                                    {res.dishName}
+                                  </h2>
+                                  <p className="text-xs text-[#49473B] sm:text-sm">
+                                    {res.vendorName} • {res.collectedDateLabel || 'Collected'}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-2.5">
+                                <span className="rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-0.5 text-xs font-bold text-[#214B38]">
+                                  Collected
+                                </span>
+                                {givenRating ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-[#214B38] bg-[#FAFFE3] px-3 py-1 text-xs font-bold text-[#214B38]">
+                                    <Star className="h-3.5 w-3.5 fill-[#214B38]" />
+                                    {givenRating}/5 Rated
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setRatingOpenId(ratingOpenId === res.id ? null : res.id)
+                                    }
+                                    className="rounded-full border border-[#214B38] bg-white px-4 py-1 text-xs font-bold text-[#214B38] hover:bg-[#F4EFDF]"
+                                  >
+                                    Rate Meal
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            {ratingOpenId === res.id && !givenRating && (
+                              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#214B38] bg-[#FAF7EE] px-4 py-2.5">
+                                <span className="text-xs font-bold text-[#214B38]">
+                                  How was this surplus batch?
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  {[1, 2, 3, 4, 5].map((star) => (
+                                    <button
+                                      key={star}
+                                      type="button"
+                                      onClick={() => {
+                                        setRatedMeals((prev) => ({ ...prev, [res.id]: star }));
+                                        setRatingOpenId(null);
+                                      }}
+                                      aria-label={`Rate ${star} out of 5 stars`}
+                                      className="rounded-full border border-[#214B38] bg-white px-2.5 py-1 text-xs font-bold text-[#214B38] hover:bg-[#E3FF78]"
+                                    >
+                                      {star} ★
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </article>
+                        );
+                      })
+                    )}
+                  </section>
                 )}
               </>
             )}

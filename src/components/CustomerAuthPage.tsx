@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Building2 } from 'lucide-react';
 import {
   BAKERY_BAG_IMAGE,
   CustomerPreferences,
   SurplusMeal,
+  VendorApplication,
 } from '../data/surplusMeals';
 import { UserSession } from './LoginModal';
 
@@ -11,10 +12,14 @@ interface CustomerAuthPageProps {
   meals: SurplusMeal[];
   initialTab?: 'login' | 'register';
   initialStep?: 'auth' | 'onboarding';
+  initialMode?: 'customer' | 'partner';
   session: UserSession | null;
+  approvedVendors?: VendorApplication[];
   onCompleteAuth: (user: UserSession, goToDashboard: boolean, focusMealId?: string) => void;
+  onCompletePartnerAuth?: (email: string, matchedVendor?: VendorApplication) => void;
   onBack: () => void;
   onOpenVendorModal: () => void;
+  onOpenVendorContact?: () => void;
 }
 
 const UNIVERSITIES = [
@@ -37,17 +42,24 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   meals,
   initialTab = 'login',
   initialStep = 'auth',
+  initialMode = 'customer',
   session,
+  approvedVendors = [],
   onCompleteAuth,
+  onCompletePartnerAuth,
   onBack,
   onOpenVendorModal,
+  onOpenVendorContact,
 }) => {
   const [step, setStep] = useState<'auth' | 'onboarding'>(initialStep);
+  const [accountMode, setAccountMode] = useState<'customer' | 'partner'>(initialMode);
   const [authTab, setAuthTab] = useState<'login' | 'register'>(initialTab);
 
   // Auth form fields
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [partnerEmail, setPartnerEmail] = useState('');
+  const [partnerPassword, setPartnerPassword] = useState('');
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
@@ -76,6 +88,12 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   React.useEffect(() => {
     setStep(initialStep);
   }, [initialStep]);
+
+  React.useEffect(() => {
+    setAccountMode(initialMode);
+    setAuthError('');
+    setForgotNotice('');
+  }, [initialMode]);
 
   React.useEffect(() => {
     if (session) {
@@ -150,6 +168,31 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
     setPendingUser(newUser);
     setStep('onboarding');
     window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handlePartnerLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError('');
+    setForgotNotice('');
+
+    if (!partnerEmail.trim() || !partnerEmail.includes('@')) {
+      setAuthError('Please enter your verified kitchen email address.');
+      return;
+    }
+    if (partnerPassword.trim().length < 4) {
+      setAuthError('Please enter your partner password (at least 4 characters).');
+      return;
+    }
+
+    const normalized = partnerEmail.trim().toLowerCase();
+    const matched = approvedVendors.find(
+      (v) => v.email && v.email.trim().toLowerCase() === normalized
+    );
+    if (onCompletePartnerAuth) {
+      onCompletePartnerAuth(partnerEmail.trim(), matched);
+    } else {
+      onOpenVendorModal();
+    }
   };
 
   const toggleCraving = (tag: string) => {
@@ -446,7 +489,9 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
         </button>
 
         <span className="text-xs font-bold text-[#49473B]">
-          Customer Portal · No fees to join
+          {accountMode === 'partner'
+            ? 'Verified Partner Portal · Kitchen Sign In'
+            : 'Customer Portal · No fees to join'}
         </span>
       </div>
 
@@ -457,7 +502,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
             <div className="flex items-center justify-between">
               <span className="font-archivo text-2xl tracking-tight text-white">replate</span>
               <span className="rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-1 text-xs font-bold text-[#214B38]">
-                50–70% OFF
+                {accountMode === 'partner' ? 'VERIFIED KITCHENS' : '50–70% OFF'}
               </span>
             </div>
 
@@ -465,12 +510,15 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
               className="font-archivo text-[2rem] leading-[1.06] text-white uppercase sm:text-[2.5rem]"
               style={{ textWrap: 'balance' }}
             >
-              GOOD FOOD. BETTER SECOND CHANCES.
+              {accountMode === 'partner'
+                ? 'TURN DAILY SURPLUS INTO INCOME.'
+                : 'GOOD FOOD. BETTER SECOND CHANCES.'}
             </h1>
 
             <p className="text-base leading-relaxed text-white/95">
-              Join thousands of students saving surplus meals from campus messes, bakeries, and
-              neighborhood cafes.
+              {accountMode === 'partner'
+                ? 'Sign in with your verified kitchen email to post extra plates, check 4-digit pickup codes, and track daily payouts.'
+                : 'Join thousands of students saving surplus meals from campus messes, bakeries, and neighborhood cafes.'}
             </p>
           </div>
 
@@ -501,44 +549,83 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
         </section>
 
         {/* Right Auth Card */}
-        <section className="flex flex-col justify-center gap-6 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-6">
-          {/* Auth Mode Tabs */}
+        <section className="flex flex-col justify-center gap-5 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-6">
+          {/* Role Switcher: Customer vs Food Partner */}
           <div
             role="tablist"
-            aria-label="Authentication mode"
-            className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-1"
+            aria-label="Account role"
+            className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#FAF7EE] p-1"
           >
             <button
               type="button"
               role="tab"
-              aria-selected={authTab === 'login'}
+              aria-selected={accountMode === 'customer'}
               onClick={() => {
-                setAuthTab('login');
+                setAccountMode('customer');
                 setAuthError('');
                 setForgotNotice('');
               }}
-              className={`rounded-full py-2 text-sm font-bold transition-colors ${
-                authTab === 'login' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
+              className={`rounded-full py-2 text-xs font-bold transition-colors sm:text-sm ${
+                accountMode === 'customer' ? 'bg-[#3567D6] text-white' : 'text-[#214B38]'
               }`}
             >
-              Log In
+              Customer / Student
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={authTab === 'register'}
+              aria-selected={accountMode === 'partner'}
               onClick={() => {
-                setAuthTab('register');
+                setAccountMode('partner');
                 setAuthError('');
                 setForgotNotice('');
               }}
-              className={`rounded-full py-2 text-sm font-bold transition-colors ${
-                authTab === 'register' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
+              className={`rounded-full py-2 text-xs font-bold transition-colors sm:text-sm ${
+                accountMode === 'partner' ? 'bg-[#214B38] text-[#E3FF78]' : 'text-[#214B38]'
               }`}
             >
-              Create Account
+              Verified Vendor
             </button>
           </div>
+
+          {accountMode === 'customer' && (
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authTab === 'login'}
+                onClick={() => {
+                  setAuthTab('login');
+                  setAuthError('');
+                  setForgotNotice('');
+                }}
+                className={`rounded-full py-2 text-sm font-bold transition-colors ${
+                  authTab === 'login' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
+                }`}
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authTab === 'register'}
+                onClick={() => {
+                  setAuthTab('register');
+                  setAuthError('');
+                  setForgotNotice('');
+                }}
+                className={`rounded-full py-2 text-sm font-bold transition-colors ${
+                  authTab === 'register' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
 
           {authError && (
             <div
@@ -555,7 +642,91 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
             </div>
           )}
 
-          {authTab === 'login' ? (
+          {accountMode === 'partner' ? (
+            <form onSubmit={handlePartnerLoginSubmit} className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-2xl font-extrabold text-[#214B38]">
+                    Partner Kitchen Log In
+                  </h2>
+                  <p className="text-sm text-[#49473B]">
+                    Sign in to access your verified vendor dashboard.
+                  </p>
+                </div>
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#214B38] bg-[#E3FF78] text-[#214B38]">
+                  <Building2 className="h-5 w-5" />
+                </span>
+              </div>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-xs font-bold text-[#214B38]">Kitchen / Business Email</span>
+                <input
+                  type="email"
+                  required
+                  value={partnerEmail}
+                  onChange={(e) => setPartnerEmail(e.target.value)}
+                  placeholder="annapurna.mess@campus.edu"
+                  className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#214B38]">Partner Password</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForgotNotice(
+                        'Use your approved business email (or click a verified kitchen below) with any 4+ character password to sign in.'
+                      )
+                    }
+                    className="text-xs font-bold text-[#3567D6] hover:underline"
+                  >
+                    Need login help?
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={partnerPassword}
+                  onChange={(e) => setPartnerPassword(e.target.value)}
+                  placeholder="Enter your partner password"
+                  autoComplete="current-password"
+                  className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
+                />
+              </label>
+
+              {approvedVendors.length > 0 && (
+                <div className="flex flex-col gap-1.5 rounded-[12px] border border-[#214B38]/30 bg-[#FAF7EE] p-3">
+                  <span className="text-[11px] font-bold text-[#49473B] uppercase">
+                    Approved Kitchens Ready to Sign In:
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {approvedVendors.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          setPartnerEmail(v.email || 'kitchen@replate.in');
+                          setPartnerPassword('replate123');
+                        }}
+                        className="rounded-full border border-[#214B38] bg-white px-3 py-1 text-xs font-bold text-[#214B38] hover:bg-[#E3FF78]"
+                      >
+                        {v.partnerName}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="mt-1 w-full rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-3 text-sm font-extrabold text-[#214B38] transition-transform hover:-translate-y-0.5"
+              >
+                Log In to Partner Portal
+              </button>
+            </form>
+          ) : authTab === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-2xl font-extrabold text-[#214B38]">
@@ -669,16 +840,33 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
           )}
 
           <div className="border-t border-[#CBC6B7] pt-3 text-center">
-            <p className="text-sm text-[#49473B]">
-              Are you a restaurant, bakery, or mess?{' '}
-              <button
-                type="button"
-                onClick={onOpenVendorModal}
-                className="font-bold text-[#3567D6] hover:underline"
-              >
-                Partner Log In →
-              </button>
-            </p>
+            {accountMode === 'partner' ? (
+              <p className="text-sm text-[#49473B]">
+                New restaurant, bakery, or mess?{' '}
+                <button
+                  type="button"
+                  onClick={() => (onOpenVendorContact ? onOpenVendorContact() : onOpenVendorModal())}
+                  className="font-bold text-[#3567D6] hover:underline"
+                >
+                  Apply via Vendor Contact →
+                </button>
+              </p>
+            ) : (
+              <p className="text-sm text-[#49473B]">
+                Are you a restaurant, bakery, or mess?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountMode('partner');
+                    setAuthError('');
+                    setForgotNotice('');
+                  }}
+                  className="font-bold text-[#3567D6] hover:underline"
+                >
+                  Partner Log In →
+                </button>
+              </p>
+            )}
           </div>
         </section>
       </main>

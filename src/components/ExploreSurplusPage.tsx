@@ -1,9 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpDown,
-  ArrowUpRight,
-  Check,
   Clock,
   LockOpen,
   MapPin,
@@ -20,17 +18,20 @@ import {
   SurplusMeal,
 } from '../data/surplusMeals';
 import { UserSession } from './LoginModal';
+import { BookingConfirmationView, FoodDetailsView } from './MealFlowViews';
 
 interface ExploreSurplusPageProps {
   meals: SurplusMeal[];
   reservations: Reservation[];
+  favoriteIds: string[];
   initialSearch?: string;
   session: UserSession | null;
   onBackToLanding: () => void;
   onOpenLogin: () => void;
   onOpenSignUp?: () => void;
-  onOpenDashboard?: () => void;
+  onOpenDashboard?: (tab?: 'home' | 'map' | 'bookings') => void;
   onOpenVendorModal: () => void;
+  onToggleFavorite: (mealId: string) => void;
   onReserveMeal: (meal: SurplusMeal, quantity: number) => Reservation;
   onCancelReservation: (reservationId: string) => void;
 }
@@ -57,6 +58,7 @@ const AREA_CALLOUT_LABEL: Record<'all' | AreaKey, string> = {
 export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   meals,
   reservations,
+  favoriteIds,
   initialSearch = '',
   session,
   onBackToLanding,
@@ -64,6 +66,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   onOpenSignUp,
   onOpenDashboard,
   onOpenVendorModal,
+  onToggleFavorite,
   onReserveMeal,
   onCancelReservation,
 }) => {
@@ -71,11 +74,18 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<SortOption>('nearest');
-  const [selectedMeal, setSelectedMeal] = useState<SurplusMeal | null>(null);
-  const [selectedQty, setSelectedQty] = useState(1);
+  const [selectedMealId, setSelectedMealId] = useState<string | null>(null);
   const [confirmedPass, setConfirmedPass] = useState<Reservation | null>(null);
   const [passesModalOpen, setPassesModalOpen] = useState(false);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const [secondsLeft, setSecondsLeft] = useState(4722);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => (prev > 60 ? prev - 1 : 4722));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   React.useEffect(() => {
     setSearchQuery(initialSearch);
@@ -122,20 +132,24 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
     });
   }, [meals, areaFilter, categoryFilter, searchQuery, sortBy]);
 
+  const selectedMeal = useMemo(
+    () => (selectedMealId ? meals.find((m) => m.id === selectedMealId) || null : null),
+    [meals, selectedMealId]
+  );
+
   const handleOpenMeal = (meal: SurplusMeal) => {
-    setSelectedMeal(meal);
-    setSelectedQty(1);
+    setSelectedMealId(meal.id);
     setConfirmedPass(null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
-  const handleClaimPlate = () => {
-    if (!selectedMeal || selectedMeal.platesLeft <= 0) return;
-    const qty = Math.min(selectedQty, selectedMeal.platesLeft);
-    const pass = onReserveMeal(selectedMeal, qty);
+  const handleClaimPlate = (meal: SurplusMeal, qty: number) => {
+    if (meal.platesLeft <= 0) return;
+    const safeQty = Math.min(qty, meal.platesLeft);
+    const pass = onReserveMeal(meal, safeQty);
     setConfirmedPass(pass);
-    setSelectedMeal((prev) =>
-      prev ? { ...prev, platesLeft: Math.max(0, prev.platesLeft - qty) } : null
-    );
+    setSelectedMealId(null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const resetAllFilters = () => {
@@ -204,7 +218,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
             {session ? (
               <button
                 type="button"
-                onClick={onOpenDashboard || onOpenLogin}
+                onClick={() => (onOpenDashboard ? onOpenDashboard('home') : onOpenLogin())}
                 className="rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-1.5 text-xs font-bold text-[#214B38] whitespace-nowrap transition-transform hover:-translate-y-0.5"
               >
                 {session.name} · Dashboard
@@ -231,8 +245,42 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
         </div>
       </header>
 
-      {/* Main Content */}
-      <main id="catalog" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:gap-8 md:px-8 md:py-8">
+      {/* Main Content or Full-Page Meal Detail / Booking Confirmation */}
+      {confirmedPass ? (
+        <BookingConfirmationView
+          reservation={confirmedPass}
+          meal={meals.find((m) => m.id === confirmedPass.mealId)}
+          secondsLeft={secondsLeft}
+          isLoggedIn={Boolean(session)}
+          onBackToDeals={() => setConfirmedPass(null)}
+          onGetDirections={() => {
+            if (session && onOpenDashboard) {
+              setConfirmedPass(null);
+              onOpenDashboard('map');
+            }
+          }}
+          onViewBookings={() => {
+            if (session && onOpenDashboard) {
+              setConfirmedPass(null);
+              onOpenDashboard('bookings');
+            } else {
+              setPassesModalOpen(true);
+            }
+          }}
+          onBackToLanding={onBackToLanding}
+          onOpenSignUp={onOpenSignUp || onOpenLogin}
+        />
+      ) : selectedMeal ? (
+        <FoodDetailsView
+          meal={selectedMeal}
+          isFavorite={favoriteIds.includes(selectedMeal.id)}
+          secondsLeft={secondsLeft}
+          onBack={() => setSelectedMealId(null)}
+          onToggleFavorite={onToggleFavorite}
+          onClaim={handleClaimPlate}
+        />
+      ) : (
+        <main id="catalog" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:gap-8 md:px-8 md:py-8">
         {/* Hero / Title Banner */}
         <section
           aria-labelledby="explore-heading"
@@ -502,228 +550,76 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
             )}
             <button
               type="button"
-              onClick={session ? (onOpenDashboard || onOpenVendorModal) : (onOpenSignUp || onOpenLogin)}
+              onClick={() =>
+                session
+                  ? onOpenDashboard
+                    ? onOpenDashboard('home')
+                    : onOpenVendorModal()
+                  : (onOpenSignUp || onOpenLogin)()
+              }
               className="rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-2.5 text-sm font-bold text-[#214B38] transition-transform hover:-translate-y-0.5"
             >
               {session ? 'Open My Dashboard ↗' : 'Log in / Sign up ↗'}
             </button>
           </div>
         </section>
-      </main>
+        </main>
+      )}
 
       {/* Footer */}
-      <footer className="mt-auto border-t-2 border-[#214B38] bg-[#214B38] text-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 md:px-8">
-          <div>
-            <p className="font-archivo text-lg text-white">RePlate</p>
-            <p className="text-xs text-white/85">Good food. A better next chapter.</p>
+      {!selectedMeal && !confirmedPass && (
+        <footer className="mt-auto border-t-2 border-[#214B38] bg-[#214B38] text-white">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 sm:flex-row sm:items-center sm:px-6 md:px-8">
+            <div>
+              <p className="font-archivo text-lg text-white">RePlate</p>
+              <p className="text-xs text-white/85">Good food. A better next chapter.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-5 text-xs font-bold text-white">
+              <button type="button" onClick={onBackToLanding} className="hover:underline">
+                Landing
+              </button>
+              <button type="button" onClick={onOpenLogin} className="hover:underline">
+                Student Login
+              </button>
+              <button type="button" onClick={onOpenVendorModal} className="hover:underline">
+                Food Partners
+              </button>
+              <span className="font-normal text-white/75">© 2026 RePlate</span>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-5 text-xs font-bold text-white">
-            <button type="button" onClick={onBackToLanding} className="hover:underline">
-              Landing
-            </button>
-            <button type="button" onClick={onOpenLogin} className="hover:underline">
-              Student Login
-            </button>
-            <button type="button" onClick={onOpenVendorModal} className="hover:underline">
-              Food Partners
-            </button>
-            <span className="font-normal text-white/75">© 2026 RePlate</span>
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
 
       {/* Mobile Sticky Bottom Pre-Login CTA Dock */}
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t-2 border-[#214B38] bg-[#3567D6] px-4 py-2.5 text-white md:hidden">
-        <div className="flex flex-col">
-          <span className="text-[11px] font-bold tracking-[0.4px] text-[#E3FF78] uppercase">
-            {reservations.length > 0 ? `${reservations.length} ACTIVE PASS` : 'READY TO CLAIM?'}
-          </span>
-          <span className="text-xs text-white">
-            {reservations.length > 0
-              ? 'Tap to view your Pickup Code'
-              : 'Log in to reserve & get Pickup Code'}
-          </span>
-        </div>
-        {reservations.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setPassesModalOpen(true)}
-            className="shrink-0 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-1.5 text-xs font-bold text-[#214B38]"
-          >
-            Passes ({reservations.length})
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onOpenLogin}
-            className="shrink-0 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-1.5 text-xs font-bold text-[#214B38]"
-          >
-            Log in ↗
-          </button>
-        )}
-      </div>
-
-      {/* Meal Details & Reserve Modal */}
-      {selectedMeal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#214B38]/65 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="meal-detail-title"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[20px] border-2 border-[#214B38] bg-[#F4EFDF] shadow-2xl">
-            <div className="relative h-52 border-b-2 border-[#214B38] bg-[#EFEAD9]">
-              {!imgErrors[selectedMeal.id] ? (
-                <img
-                  src={selectedMeal.imageUrl}
-                  alt={selectedMeal.dishName}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center bg-[#FAFFE3] p-6 text-center font-display text-lg font-extrabold text-[#214B38]">
-                  {selectedMeal.dishName}
-                </div>
-              )}
-              <span className="absolute top-3 left-3 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-3 py-0.5 text-xs font-bold text-[#214B38] tabular-nums">
-                -{getDiscountPct(selectedMeal)}% OFF
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedMeal(null)}
-                aria-label="Close meal details"
-                className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#214B38] bg-white text-[#214B38] hover:bg-[#E3FF78]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="p-6">
-              <span className="text-[11px] font-bold tracking-[0.4px] text-[#002B74] uppercase">
-                {selectedMeal.dietLabel}
-              </span>
-              <h2
-                id="meal-detail-title"
-                className="mt-1 font-archivo text-2xl leading-tight text-[#214B38] uppercase"
-              >
-                {selectedMeal.dishName}
-              </h2>
-              <p className="mt-1 text-sm font-semibold text-[#49473B]">
-                {selectedMeal.vendorName} · {selectedMeal.neighborhood} ({selectedMeal.distanceKm}{' '}
-                km away)
-              </p>
-
-              <p className="mt-4 rounded-xl border border-[#CBC6B7] bg-white p-3.5 text-sm leading-relaxed text-[#49473B]">
-                {selectedMeal.description}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#214B38]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-4 w-4 text-[#3567D6]" />
-                  {selectedMeal.pickupWindow}
-                </span>
-                <span className="font-mono tabular-nums">
-                  {selectedMeal.platesLeft > 0
-                    ? `${selectedMeal.platesLeft} portions remaining`
-                    : 'All portions claimed'}
-                </span>
-              </div>
-
-              {confirmedPass ? (
-                <div className="mt-5 rounded-2xl border-2 border-[#214B38] bg-[#E3FF78] p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#214B38] text-[#E3FF78]">
-                      <Check className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-[#214B38] uppercase">
-                        Plate Reserved! Show this at pickup
-                      </p>
-                      <p className="font-archivo text-2xl tracking-wider text-[#214B38] tabular-nums">
-                        CODE: {confirmedPass.code}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-xs font-medium text-[#214B38]">
-                    {confirmedPass.quantity} × {confirmedPass.dishName} · Pay{' '}
-                    <span className="font-mono font-bold">₹{confirmedPass.totalPrice}</span> at{' '}
-                    {confirmedPass.vendorName} ({confirmedPass.pickupWindow}).
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedMeal(null);
-                        setPassesModalOpen(true);
-                      }}
-                      className="rounded-full border-2 border-[#214B38] bg-[#214B38] px-4 py-2 text-xs font-bold text-white"
-                    >
-                      View My Passes ({reservations.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedMeal(null)}
-                      className="rounded-full border-2 border-[#214B38] bg-white px-4 py-2 text-xs font-bold text-[#214B38]"
-                    >
-                      Keep Browsing
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#CBC6B7] pt-4">
-                  <div>
-                    <div className="flex items-baseline gap-2 tabular-nums">
-                      <span className="font-display text-2xl font-extrabold text-[#214B38]">
-                        ₹{selectedMeal.replatePrice * selectedQty}
-                      </span>
-                      <span className="text-sm text-[#49473B] line-through">
-                        ₹{selectedMeal.originalPrice * selectedQty}
-                      </span>
-                    </div>
-                    <p className="text-[11px] font-bold text-[#002B74]">
-                      You save ₹
-                      {(selectedMeal.originalPrice - selectedMeal.replatePrice) * selectedQty}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {selectedMeal.platesLeft > 0 && (
-                      <select
-                        aria-label="Select quantity"
-                        value={selectedQty}
-                        onChange={(e) => setSelectedQty(Number(e.target.value))}
-                        className="h-11 rounded-full border-2 border-[#214B38] bg-white px-3 text-xs font-bold text-[#214B38] tabular-nums focus:outline-none"
-                      >
-                        {Array.from(
-                          { length: Math.min(selectedMeal.platesLeft, 4) },
-                          (_, i) => i + 1
-                        ).map((n) => (
-                          <option key={n} value={n}>
-                            {n} plate{n > 1 ? 's' : ''}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-
-                    <button
-                      type="button"
-                      disabled={selectedMeal.platesLeft <= 0}
-                      onClick={handleClaimPlate}
-                      className={`inline-flex h-11 items-center gap-1.5 rounded-full border-2 border-[#214B38] px-5 text-xs font-bold transition-transform hover:-translate-y-0.5 ${
-                        selectedMeal.platesLeft <= 0
-                          ? 'cursor-not-allowed bg-[#EFEAD9] text-[#49473B]'
-                          : 'bg-[#E3FF78] text-[#214B38]'
-                      }`}
-                    >
-                      {selectedMeal.platesLeft <= 0 ? 'Sold Out' : 'Reserve Plate'}
-                      {selectedMeal.platesLeft > 0 && <ArrowUpRight className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+      {!selectedMeal && !confirmedPass && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t-2 border-[#214B38] bg-[#3567D6] px-4 py-2.5 text-white md:hidden">
+          <div className="flex flex-col">
+            <span className="text-[11px] font-bold tracking-[0.4px] text-[#E3FF78] uppercase">
+              {reservations.length > 0 ? `${reservations.length} ACTIVE PASS` : 'READY TO CLAIM?'}
+            </span>
+            <span className="text-xs text-white">
+              {reservations.length > 0
+                ? 'Tap to view your Pickup Code'
+                : 'Log in to reserve & get Pickup Code'}
+            </span>
           </div>
+          {reservations.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => setPassesModalOpen(true)}
+              className="shrink-0 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-1.5 text-xs font-bold text-[#214B38]"
+            >
+              Passes ({reservations.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="shrink-0 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-4 py-1.5 text-xs font-bold text-[#214B38]"
+            >
+              Log in ↗
+            </button>
+          )}
         </div>
       )}
 
