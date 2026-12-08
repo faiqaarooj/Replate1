@@ -1,0 +1,2 @@
+make the landing page exact in this order 
+ You can hotlink images from the html
