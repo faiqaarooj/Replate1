@@ -1,6 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
+  Check,
   CheckCircle2,
   ClipboardCheck,
   Clock,
@@ -22,13 +24,17 @@ import {
   AREA_LABELS,
   AreaKey,
   BAKERY_BAG_IMAGE,
+  CurrencyCode,
   FoodCategory,
+  formatMoney,
+  fromInputPrice,
   HERO_CROISSANTS_IMAGE,
   HERO_THALI_IMAGE,
   INITIAL_PARTNER_QUEUE_SEED,
   KRAFT_BOWL_IMAGE,
   Reservation,
   SurplusMeal,
+  toInputPrice,
   VendorAssignedConfig,
   VendorType,
 } from '../data/surplusMeals';
@@ -55,6 +61,9 @@ interface PartnerPortalPageProps {
   partner: PartnerProfile | null;
   meals: SurplusMeal[];
   reservations: Reservation[];
+  currency?: CurrencyCode;
+  onChangeCurrency?: (next: CurrencyCode) => void;
+  initialTab?: PartnerTab;
   onSetPartner: (profile: PartnerProfile | null) => void;
   onAddSurplusMeal: (meal: SurplusMeal) => void;
   onUpdateMeal: (mealId: string, patch: Partial<SurplusMeal>) => void;
@@ -67,22 +76,129 @@ interface PartnerPortalPageProps {
 }
 
 const VENDOR_TYPES: VendorType[] = ['Restaurant', 'Bakery', 'Cafe', 'Hostel Mess'];
-const AREA_KEYS: AreaKey[] = ['campus', 'koramangala', 'indiranagar'];
+const AREA_KEYS: AreaKey[] = ['campus', 'central', 'market'];
 
 const PHOTO_OPTIONS = [
-  { label: 'homestyle_thali.jpg', src: HERO_THALI_IMAGE, alt: 'Homestyle Dal and Roti Thali' },
-  { label: 'butter_croissants.jpg', src: HERO_CROISSANTS_IMAGE, alt: 'French Butter Croissants' },
-  { label: 'samosa_chai_pack.jpg', src: BAKERY_BAG_IMAGE, alt: 'Samosa and Kulhad Chai Pack' },
-  { label: 'veg_pulao_bowl.jpg', src: KRAFT_BOWL_IMAGE, alt: 'Evening Veg Pulao Bowl' },
+  { label: 'Homestyle Thali', src: HERO_THALI_IMAGE, alt: 'Homestyle Dal and Roti Thali' },
+  { label: 'Butter Croissants', src: HERO_CROISSANTS_IMAGE, alt: 'French Butter Croissants' },
+  { label: 'Samosa & Chai', src: BAKERY_BAG_IMAGE, alt: 'Samosa and Kulhad Chai Pack' },
+  { label: 'Veg Pulao Bowl', src: KRAFT_BOWL_IMAGE, alt: 'Evening Veg Pulao Bowl' },
 ];
 
-const LISTING_TAGS: Array<{ id: string; label: string; category?: FoodCategory; isVeg?: boolean }> = [
-  { id: 'desi', label: 'Desi Meals', category: 'mess' },
-  { id: 'veg', label: 'Vegetarian', isVeg: true },
-  { id: 'bakery', label: 'Bakery', category: 'bakery' },
-  { id: 'snacks', label: 'Snacks', category: 'cafe' },
-  { id: 'nonveg', label: 'Non-Veg', isVeg: false },
+const CATEGORY_BOXES: Array<{
+  id: string;
+  title: string;
+  subtitle: string;
+  photoIdx: number;
+  tagId: string;
+  presets: Array<{ name: string; desc: string; orig: string; disc: string }>;
+}> = [
+  {
+    id: 'meals',
+    title: 'Hot Meals & Thalis',
+    subtitle: 'Dal, rice, rotis & curries',
+    photoIdx: 0,
+    tagId: 'desi',
+    presets: [
+      {
+        name: 'Homestyle Dal & Roti Thali',
+        desc: 'Yellow tadka dal, seasonal sabzi, steamed basmati rice, and 2 whole-wheat rotis packed fresh.',
+        orig: '520',
+        disc: '180',
+      },
+      {
+        name: 'Evening Paneer Rice Box',
+        desc: 'Paneer masala with jeera rice and fresh cucumber salad packed warm before close.',
+        orig: '600',
+        disc: '210',
+      },
+    ],
+  },
+  {
+    id: 'bakery',
+    title: 'Bakery & Pastries',
+    subtitle: 'Croissants, loaves & buns',
+    photoIdx: 1,
+    tagId: 'bakery',
+    presets: [
+      {
+        name: 'Assorted Butter Croissants (Box of 3)',
+        desc: 'Flaky French-butter croissants baked this morning, packed in parchment paper.',
+        orig: '720',
+        disc: '260',
+      },
+      {
+        name: 'Evening Artisan Bread & Bun Bag',
+        desc: 'Fresh sourdough loaf and herb buns remaining from today’s bake.',
+        orig: '620',
+        disc: '210',
+      },
+    ],
+  },
+  {
+    id: 'snacks',
+    title: 'Snacks & Chai Packs',
+    subtitle: 'Samosas, puffs & sandwiches',
+    photoIdx: 2,
+    tagId: 'snacks',
+    presets: [
+      {
+        name: 'Evening Samosa & Chai Pack',
+        desc: 'Crispy potato samosas with mint chutney and hot ginger chai.',
+        orig: '320',
+        disc: '110',
+      },
+      {
+        name: 'Grilled Sandwich Combo Box',
+        desc: '2 toasted veg club sandwiches with spicy green chutney.',
+        orig: '420',
+        disc: '150',
+      },
+    ],
+  },
+  {
+    id: 'bowls',
+    title: 'Rice Bowls & Combos',
+    subtitle: 'Single-pack evening bowls',
+    photoIdx: 3,
+    tagId: 'desi',
+    presets: [
+      {
+        name: 'Evening Veg Pulao Bowl',
+        desc: 'Spiced basmati pulao with roasted veggies and cool mint raita.',
+        orig: '480',
+        disc: '170',
+      },
+      {
+        name: 'Rajma Chawal Comfort Bowl',
+        desc: 'Slow-simmered Kashmiri rajma over steamed rice in a sealed kraft bowl.',
+        orig: '450',
+        disc: '160',
+      },
+    ],
+  },
 ];
+
+const QTY_PRESETS = ['5', '10', '15', '20'];
+const TIME_PRESETS = [
+  { label: '8:30 PM', value: '20:30' },
+  { label: '9:00 PM', value: '21:00' },
+  { label: '9:30 PM', value: '21:30' },
+  { label: '10:00 PM', value: '22:00' },
+];
+const DISCOUNT_PRESETS = [
+  { label: '50% OFF', pct: 50 },
+  { label: '60% OFF', pct: 60 },
+  { label: '70% OFF', pct: 70 },
+  { label: 'FREE (0)', pct: 100 },
+];
+
+const CREATE_STEPS = [
+  { num: 1, label: 'Category & Photo' },
+  { num: 2, label: 'Dish Details' },
+  { num: 3, label: 'Plates & Window' },
+  { num: 4, label: 'Price & Publish' },
+] as const;
 
 function formatTime24To12(time24: string): string {
   const [hStr, mStr] = time24.split(':');
@@ -98,6 +214,9 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
   partner,
   meals,
   reservations,
+  currency: controlledCurrency,
+  onChangeCurrency,
+  initialTab = 'overview',
   onSetPartner,
   onAddSurplusMeal,
   onUpdateMeal,
@@ -108,14 +227,21 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
   onViewCustomerList,
   onBackToLanding,
 }) => {
+  const [localCurrency, setLocalCurrency] = useState<CurrencyCode>(controlledCurrency ?? 'PKR');
+  const currency: CurrencyCode = controlledCurrency ?? localCurrency;
+  const setCurrency = (next: CurrencyCode) => {
+    setLocalCurrency(next);
+    onChangeCurrency?.(next);
+  };
+
   const activePartner: PartnerProfile = partner || {
     vendorName: 'Hostel 4 Annapurna Mess',
     vendorType: 'Hostel Mess',
     area: 'campus',
-    neighborhood: 'Christ University Campus',
+    neighborhood: 'University Gate Road',
     assignedConfig: {
-      assignedHandler: 'Campus Ops · Priya N.',
-      assignedZone: 'Christ University Campus',
+      assignedHandler: 'Campus Ops · Sara N.',
+      assignedZone: 'University Gate Road',
       areaKey: 'campus',
       discountPolicy: '50–70% Standard Surplus',
       pickupWindowAssigned: '8:30 PM – 9:30 PM',
@@ -131,25 +257,48 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
     },
   };
 
-  const [activeTab, setActiveTab] = useState<PartnerTab>('overview');
+  const [activeTab, setActiveTab] = useState<PartnerTab>(initialTab);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
-  // Local seed queue state for partner-only demo entries (e.g. Rohan 7194 & Meera 3052) so verification works smoothly
+  // Local seed queue state for partner-only entries so verification works smoothly
   const [localPartnerQueue, setLocalPartnerQueue] = useState<Reservation[]>(INITIAL_PARTNER_QUEUE_SEED);
 
-  // Create Food Listing form state
+  // Step-by-step Create Food Listing state
+  const [createStep, setCreateStep] = useState<1 | 2 | 3 | 4>(1);
+  const [selectedCategoryBox, setSelectedCategoryBox] = useState<string>('meals');
   const [photoIndex, setPhotoIndex] = useState(0);
   const [dishName, setDishName] = useState('Homestyle Dal & Roti Thali');
   const [description, setDescription] = useState(
     'Yellow tadka dal, seasonal sabzi, steamed basmati rice, and 2 whole-wheat rotis packed fresh.'
   );
   const [selectedTags, setSelectedTags] = useState<string[]>(['desi', 'veg']);
-  const [originalPrice, setOriginalPrice] = useState('185');
-  const [replatePrice, setReplatePrice] = useState('65');
-  const [availableQty, setAvailableQty] = useState('12');
+  const [originalPrice, setOriginalPrice] = useState(() => toInputPrice(520, currency));
+  const [replatePrice, setReplatePrice] = useState(() => toInputPrice(180, currency));
+  const [availableQty, setAvailableQty] = useState('10');
   const [deadlineTime, setDeadlineTime] = useState('21:30');
   const [createError, setCreateError] = useState('');
   const [publishedBanner, setPublishedBanner] = useState<SurplusMeal | null>(null);
+  const prevCurrencyRef = useRef<CurrencyCode>(currency);
+
+  React.useEffect(() => {
+    if (prevCurrencyRef.current !== currency) {
+      const oldCurrency = prevCurrencyRef.current;
+      const origPkrValue = fromInputPrice(Number(originalPrice) || 0, oldCurrency);
+      const discPkrValue = fromInputPrice(Number(replatePrice) || 0, oldCurrency);
+      setOriginalPrice(toInputPrice(origPkrValue || 520, currency));
+      setReplatePrice(toInputPrice(discPkrValue, currency));
+      prevCurrencyRef.current = currency;
+    }
+  }, [currency, originalPrice, replatePrice]);
+
+  React.useEffect(() => {
+    setActiveTab(initialTab);
+    if (initialTab === 'create') {
+      setCreateStep(1);
+      setCreateError('');
+      setPublishedBanner(null);
+    }
+  }, [initialTab]);
 
   // 4-Digit PIN Verifier state
   const [pinDigits, setPinDigits] = useState<[string, string, string, string]>(['4', '8', '2', '1']);
@@ -243,7 +392,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
 
   const totalRevenueToday = useMemo(() => {
     const liveCollected = collectedPickups.reduce((sum, r) => sum + r.totalPrice, 0);
-    return 2780 + liveCollected;
+    return 7800 + liveCollected;
   }, [collectedPickups]);
 
   const portionsSoldToday = useMemo(() => {
@@ -254,10 +403,12 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
   // Live calculations for Create Listing
   const origNum = Number(originalPrice);
   const discNum = Number(replatePrice);
+  const origPkr = fromInputPrice(Number.isFinite(origNum) ? origNum : 0, currency);
+  const discPkr = fromInputPrice(Number.isFinite(discNum) ? discNum : 0, currency);
   const qtyNum = Number(availableQty);
   const autoDiscountPct =
-    Number.isFinite(origNum) && Number.isFinite(discNum) && origNum > 0 && discNum >= 0 && discNum < origNum
-      ? Math.round(((origNum - discNum) / origNum) * 100)
+    origPkr > 0 && discPkr >= 0 && discPkr < origPkr
+      ? Math.round(((origPkr - discPkr) / origPkr) * 100)
       : 0;
   const formattedDeadline = formatTime24To12(deadlineTime);
   const selectedPhoto = PHOTO_OPTIONS[photoIndex % PHOTO_OPTIONS.length];
@@ -285,10 +436,10 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
       return;
     }
     if (!Number.isFinite(origNum) || origNum <= 0 || !Number.isFinite(discNum) || discNum < 0) {
-      setCreateError('Please enter valid prices in rupees.');
+      setCreateError('Please enter valid meal prices.');
       return;
     }
-    if (discNum >= origNum) {
+    if (discPkr >= origPkr) {
       setCreateError('Discounted price must be lower than original price.');
       return;
     }
@@ -313,8 +464,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
       area: activePartner.area,
       neighborhood: activePartner.neighborhood,
       distanceKm: activePartner.area === 'campus' ? 0.3 : 0.7,
-      originalPrice: Math.round(origNum),
-      replatePrice: Math.round(discNum),
+      originalPrice: origPkr,
+      replatePrice: discPkr,
       platesLeft: Math.round(qtyNum),
       pickupWindow: `Pickup by ${formattedDeadline}`,
       isVeg: previewIsVeg,
@@ -324,7 +475,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
       imageUrl: selectedPhoto.src,
       rating: 4.9,
       pickupsCount: 1,
-      isFreeDonation: discNum === 0,
+      isFreeDonation: discPkr === 0,
     };
 
     onAddSurplusMeal(newMeal);
@@ -402,7 +553,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
     markReservationCollected(matchedReservation);
     setVerifyFeedback({
       type: 'success',
-      message: `Code #${enteredPin} verified! Hand over ${matchedReservation.dishName} (x${matchedReservation.quantity}) to ${matchedReservation.customerName || 'Customer'} and collect ₹${matchedReservation.totalPrice}.`,
+      message: `Code #${enteredPin} verified! Hand over ${matchedReservation.dishName} (x${matchedReservation.quantity}) to ${matchedReservation.customerName || 'Customer'} and collect ${formatMoney(matchedReservation.totalPrice, currency, { showFreeLabel: true })}.`,
     });
   };
 
@@ -503,6 +654,10 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                 type="button"
                 onClick={() => {
                   setActiveTab(item.id);
+                  if (item.id === 'create') {
+                    setCreateStep(1);
+                    setCreateError('');
+                  }
                   setPublishedBanner(null);
                   setMobileNavOpen(false);
                   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -625,6 +780,24 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <div
+              role="group"
+              aria-label="Currency selector"
+              className="inline-flex rounded-full border-2 border-[#214B38] bg-white p-0.5 text-xs font-extrabold"
+            >
+              {(['PKR', 'USD'] as CurrencyCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`rounded-full px-3 py-1 transition-colors ${
+                    currency === code ? 'bg-[#214B38] text-[#E3FF78]' : 'text-[#214B38]'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
             <button
               type="button"
               onClick={() => setActiveTab('verify')}
@@ -637,12 +810,14 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
               type="button"
               onClick={() => {
                 setPublishedBanner(null);
+                setCreateStep(1);
+                setCreateError('');
                 setActiveTab('create');
               }}
               className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-5 py-2 text-xs font-bold text-[#214B38] transition-transform hover:-translate-y-0.5"
             >
               <Plus className="h-4 w-4" />
-              <span>Create Food Listing</span>
+              <span>Post Surplus Batch</span>
             </button>
           </div>
         </header>
@@ -661,7 +836,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                     Revenue Recovered Today
                   </span>
                   <p className="font-archivo text-4xl leading-none text-[#214B38] tabular-nums">
-                    ₹{totalRevenueToday.toLocaleString('en-IN')}
+                    {formatMoney(totalRevenueToday, currency)}
                   </p>
                   <span className="inline-flex self-start rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-0.5 text-xs font-bold text-[#214B38] tabular-nums">
                     +18% vs yesterday
@@ -759,8 +934,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                       </h2>
                       <p className="text-sm text-[#0A3826]">
                         {urgentBatch.isFreeDonation || donationSuccessId === urgentBatch.id
-                          ? 'Remaining portions are now marked ₹0 Free Food so nearby students can rescue them immediately.'
-                          : 'Expires at 8:30 PM. Mark remaining portions as Free Food so nearby students can rescue them before closing.'}
+                          ? 'Remaining portions are now marked Free Food so nearby customers can rescue them immediately.'
+                          : 'Expires at 8:30 PM. Mark remaining portions as Free Food so nearby customers can rescue them before closing.'}
                       </p>
                     </div>
                   </div>
@@ -830,9 +1005,9 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                               {meal.isFreeDonation || meal.replatePrice === 0 ? (
                                 <span className="font-bold text-[#0A3826]">FREE Rescue</span>
                               ) : (
-                                <>₹{meal.replatePrice}</>
+                                <>{formatMoney(meal.replatePrice, currency)}</>
                               )}{' '}
-                              (was ₹{meal.originalPrice}) •{' '}
+                              (was {formatMoney(meal.originalPrice, currency)}) •{' '}
                               {idx === 1 ? 'Expires in 12 mins' : meal.pickupWindow}
                             </p>
                           </div>
@@ -891,8 +1066,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                               {order.customerName || 'Student Customer'}
                             </p>
                             <p className="truncate text-xs text-[#49473B] tabular-nums">
-                              {order.dishName.split(' ').slice(0, 2).join(' ')} x{order.quantity} •
-                              ₹{order.totalPrice}
+                              {order.dishName.split(' ').slice(0, 2).join(' ')} x{order.quantity} •{' '}
+                              {formatMoney(order.totalPrice, currency, { showFreeLabel: true })}
                             </p>
                           </div>
                           <span
@@ -921,200 +1096,499 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
             </>
           )}
 
-          {/* SCREEN 2: CREATE FOOD LISTING WITH LIVE CUSTOMER PREVIEW */}
+          {/* SCREEN 2: STEP-BY-STEP BOX WIZARD FOR VENDOR LISTINGS */}
           {activeTab === 'create' && (
             <>
-              {publishedBanner && (
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border-2 border-[#214B38] bg-[#E3FF78] p-5">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-6 w-6 shrink-0 text-[#214B38]" />
+              {publishedBanner ? (
+                <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8">
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#214B38] bg-[#E3FF78] text-[#214B38]">
+                      <CheckCircle2 className="h-6 w-6" />
+                    </div>
                     <div>
-                      <p className="font-display text-base font-extrabold text-[#214B38]">
-                        {publishedBanner.dishName} is live for students!
+                      <p className="font-mono text-xs font-bold text-[#3567D6] uppercase">
+                        Batch Published
                       </p>
-                      <p className="text-xs text-[#214B38]">
-                        {publishedBanner.platesLeft} portions listed at ₹{publishedBanner.replatePrice}{' '}
+                      <h2 className="mt-1 font-archivo text-2xl text-[#214B38] uppercase">
+                        {publishedBanner.dishName} IS LIVE!
+                      </h2>
+                      <p className="mt-1 text-sm text-[#49473B] tabular-nums">
+                        {publishedBanner.platesLeft} portions listed at{' '}
+                        {publishedBanner.replatePrice === 0
+                          ? 'Free Rescue'
+                          : formatMoney(publishedBanner.replatePrice, currency)}{' '}
                         ({publishedBanner.pickupWindow}).
                       </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+
+                  <div className="flex flex-wrap gap-3 border-t border-[#CBC6B7] pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('overview')}
+                      className="rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-2.5 text-xs font-extrabold text-[#214B38]"
+                    >
+                      Go to Dashboard Overview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPublishedBanner(null);
+                        setCreateStep(1);
+                        setCreateError('');
+                      }}
+                      className="rounded-full border-2 border-[#214B38] bg-white px-5 py-2.5 text-xs font-bold text-[#214B38] hover:bg-[#FAF7EE]"
+                    >
+                      + Post Another Batch
+                    </button>
                     <button
                       type="button"
                       onClick={onViewCustomerList}
-                      className="rounded-full border-2 border-[#214B38] bg-[#214B38] px-4 py-2 text-xs font-bold text-white"
+                      className="rounded-full border-2 border-[#214B38] bg-[#214B38] px-5 py-2.5 text-xs font-bold text-white"
                     >
-                      View on Customer Feed ↗
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('manage')}
-                      className="rounded-full border-2 border-[#214B38] bg-white px-4 py-2 text-xs font-bold text-[#214B38]"
-                    >
-                      Manage Listings
+                      View Customer Feed ↗
                     </button>
                   </div>
-                </div>
-              )}
+                </section>
+              ) : (
+                <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+                  {/* Left Step-by-Step Boxes */}
+                  <form
+                    onSubmit={handleCreateSubmit}
+                    className="flex flex-col gap-6 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-7"
+                  >
+                    {/* Step Header + Skip to Overview */}
+                    <div className="border-b border-[#CBC6B7] pb-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-bold text-[#3567D6] uppercase tabular-nums">
+                          Step {createStep} of 4 · {CREATE_STEPS[createStep - 1].label}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveTab('overview')}
+                          className="text-xs font-bold text-[#49473B] underline underline-offset-4 hover:text-[#214B38]"
+                        >
+                          Skip to Dashboard Overview →
+                        </button>
+                      </div>
 
-              <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-                {/* Left Form */}
-                <form
-                  onSubmit={handleCreateSubmit}
-                  className="flex flex-col gap-5 rounded-[20px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-7"
-                >
-                  {createError && (
-                    <div
-                      role="alert"
-                      className="rounded-xl border-2 border-[#99452C] bg-[#FFEDE8] px-4 py-3 text-xs font-bold text-[#99452C]"
-                    >
-                      {createError}
+                      <div className="mt-3 grid grid-cols-4 gap-2">
+                        {CREATE_STEPS.map((s) => {
+                          const active = createStep === s.num;
+                          const done = createStep > s.num;
+                          return (
+                            <button
+                              key={s.num}
+                              type="button"
+                              onClick={() => {
+                                setCreateError('');
+                                setCreateStep(s.num);
+                              }}
+                              className={`rounded-[10px] border-2 px-2.5 py-2 text-left transition-colors ${
+                                active
+                                  ? 'border-[#214B38] bg-[#E3FF78] text-[#214B38]'
+                                  : done
+                                  ? 'border-[#214B38] bg-[#FAF7EE] text-[#214B38]'
+                                  : 'border-[#CBC6B7] bg-white text-[#49473B]'
+                              }`}
+                            >
+                              <span className="block font-mono text-[10px] font-bold tabular-nums">
+                                0{s.num}
+                              </span>
+                              <span className="mt-0.5 block truncate text-[11px] font-bold">
+                                {s.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  )}
 
-                  {/* Food Photograph Picker */}
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-bold text-[#214B38]">Food Photograph</span>
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border-2 border-dashed border-[#214B38] bg-[#F4EFDF] p-4">
-                      <div className="flex min-w-0 items-center gap-4">
-                        <img
-                          src={selectedPhoto.src}
-                          alt={selectedPhoto.alt}
-                          referrerPolicy="no-referrer"
-                          className="h-16 w-20 shrink-0 rounded-[8px] border border-[#214B38] object-cover"
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#214B38]">
-                            {selectedPhoto.label}
-                          </p>
-                          <p className="text-xs text-[#49473B]">Real photos boost claims 2.4x</p>
+                    {createError && (
+                      <div
+                        role="alert"
+                        className="rounded-xl border-2 border-[#99452C] bg-[#FFEDE8] px-4 py-3 text-xs font-bold text-[#99452C]"
+                      >
+                        {createError}
+                      </div>
+                    )}
+
+                    {/* SCREEN 1: Category & Photo Boxes */}
+                    {createStep === 1 && (
+                      <div className="flex flex-col gap-5">
+                        <div>
+                          <h2 className="font-display text-xl font-extrabold text-[#214B38]">
+                            What surplus batch are you posting?
+                          </h2>
+                          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {CATEGORY_BOXES.map((box) => {
+                              const selected = selectedCategoryBox === box.id;
+                              return (
+                                <button
+                                  key={box.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedCategoryBox(box.id);
+                                    setPhotoIndex(box.photoIdx);
+                                    const firstPreset = box.presets[0];
+                                    setDishName(firstPreset.name);
+                                    setDescription(firstPreset.desc);
+                                    setOriginalPrice(toInputPrice(Number(firstPreset.orig), currency));
+                                    setReplatePrice(toInputPrice(Number(firstPreset.disc), currency));
+                                    setSelectedTags((prev) => [
+                                      box.tagId,
+                                      prev.includes('nonveg') ? 'nonveg' : 'veg',
+                                    ]);
+                                  }}
+                                  className={`flex items-start justify-between gap-2 rounded-[14px] border-2 p-4 text-left transition-colors ${
+                                    selected
+                                      ? 'border-[#214B38] bg-[#E3FF78] text-[#214B38]'
+                                      : 'border-[#214B38]/40 bg-[#FAF7EE] text-[#214B38] hover:border-[#214B38]'
+                                  }`}
+                                >
+                                  <div>
+                                    <p className="font-display text-sm font-extrabold">
+                                      {box.title}
+                                    </p>
+                                    <p className="mt-0.5 text-xs text-[#49473B]">{box.subtitle}</p>
+                                  </div>
+                                  {selected && <Check className="mt-0.5 h-4 w-4 shrink-0" />}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="text-xs font-bold text-[#214B38] uppercase">
+                            Dietary Choice
+                          </span>
+                          <div className="mt-2 grid grid-cols-2 gap-3">
+                            <button
+                              type="button"
+                              onClick={() => toggleListingTag('veg')}
+                              className={`rounded-[12px] border-2 py-2.5 text-xs font-extrabold transition-colors ${
+                                previewIsVeg
+                                  ? 'border-[#214B38] bg-[#CDFBE1] text-[#0A3826]'
+                                  : 'border-[#214B38]/40 bg-white text-[#214B38]'
+                              }`}
+                            >
+                              Pure Veg
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleListingTag('nonveg')}
+                              className={`rounded-[12px] border-2 py-2.5 text-xs font-extrabold transition-colors ${
+                                !previewIsVeg
+                                  ? 'border-[#214B38] bg-[#FFEDE8] text-[#99452C]'
+                                  : 'border-[#214B38]/40 bg-white text-[#214B38]'
+                              }`}
+                            >
+                              Non-Veg
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <span className="text-xs font-bold text-[#214B38] uppercase">
+                            Pick Cover Photo
+                          </span>
+                          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                            {PHOTO_OPTIONS.map((pic, idx) => {
+                              const selected = photoIndex === idx;
+                              return (
+                                <button
+                                  key={pic.label}
+                                  type="button"
+                                  onClick={() => setPhotoIndex(idx)}
+                                  className={`overflow-hidden rounded-[12px] border-2 text-left transition-transform ${
+                                    selected
+                                      ? 'border-[#3567D6] ring-2 ring-[#3567D6]/30'
+                                      : 'border-[#214B38]/40 hover:border-[#214B38]'
+                                  }`}
+                                >
+                                  <img
+                                    src={pic.src}
+                                    alt={pic.alt}
+                                    referrerPolicy="no-referrer"
+                                    className="h-16 w-full object-cover"
+                                  />
+                                  <span className="block truncate bg-[#FAF7EE] px-2 py-1 text-[11px] font-bold text-[#214B38]">
+                                    {pic.label}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setPhotoIndex((i) => (i + 1) % PHOTO_OPTIONS.length)}
-                        className="shrink-0 rounded-full border-2 border-[#214B38] bg-white px-4 py-1.5 text-xs font-bold text-[#214B38] hover:bg-[#FAFFE3]"
-                      >
-                        Change Photo
-                      </button>
+                    )}
+
+                    {/* SCREEN 2: Dish Name & Contents Boxes */}
+                    {createStep === 2 && (
+                      <div className="flex flex-col gap-5">
+                        <div>
+                          <h2 className="font-display text-xl font-extrabold text-[#214B38]">
+                            Name your dish
+                          </h2>
+                          <p className="mt-1 text-xs text-[#49473B]">
+                            Tap a quick preset box or type your own dish name.
+                          </p>
+                          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            {(
+                              CATEGORY_BOXES.find((b) => b.id === selectedCategoryBox) ||
+                              CATEGORY_BOXES[0]
+                            ).presets.map((preset) => {
+                              const selected = dishName === preset.name;
+                              return (
+                                <button
+                                  key={preset.name}
+                                  type="button"
+                                  onClick={() => {
+                                    setDishName(preset.name);
+                                    setDescription(preset.desc);
+                                    setOriginalPrice(toInputPrice(Number(preset.orig), currency));
+                                    setReplatePrice(toInputPrice(Number(preset.disc), currency));
+                                  }}
+                                  className={`rounded-[12px] border-2 p-3 text-left transition-colors ${
+                                    selected
+                                      ? 'border-[#214B38] bg-[#E3FF78] text-[#214B38]'
+                                      : 'border-[#214B38]/40 bg-[#FAF7EE] text-[#214B38] hover:border-[#214B38]'
+                                  }`}
+                                >
+                                  <p className="text-xs font-extrabold">{preset.name}</p>
+                                  <p className="mt-0.5 text-[11px] text-[#49473B] tabular-nums">
+                                    Suggested {formatMoney(Number(preset.disc), currency)} (was{' '}
+                                    {formatMoney(Number(preset.orig), currency)})
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-bold text-[#214B38] uppercase">
+                            Dish Name *
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            value={dishName}
+                            onChange={(e) => setDishName(e.target.value)}
+                            className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-3 text-sm font-medium text-[#214B38] focus:border-[#3567D6] focus:outline-none"
+                          />
+                        </label>
+
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-bold text-[#214B38] uppercase">
+                            What&apos;s Inside the Pack?
+                          </span>
+                          <textarea
+                            rows={2}
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] focus:border-[#3567D6] focus:outline-none"
+                          />
+                        </label>
+                      </div>
+                    )}
+
+                    {/* SCREEN 3: Plates & Pickup Window Boxes */}
+                    {createStep === 3 && (
+                      <div className="flex flex-col gap-5">
+                        <div>
+                          <h2 className="font-display text-xl font-extrabold text-[#214B38]">
+                            How many plates &amp; when to collect?
+                          </h2>
+                          <span className="mt-3 block text-xs font-bold text-[#214B38] uppercase">
+                            Tap Available Portions
+                          </span>
+                          <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                            {QTY_PRESETS.map((qty) => {
+                              const selected = availableQty === qty;
+                              return (
+                                <button
+                                  key={qty}
+                                  type="button"
+                                  onClick={() => setAvailableQty(qty)}
+                                  className={`rounded-[12px] border-2 py-3.5 text-center text-sm font-extrabold tabular-nums transition-colors ${
+                                    selected
+                                      ? 'border-[#214B38] bg-[#E3FF78] text-[#214B38]'
+                                      : 'border-[#214B38]/40 bg-[#FAF7EE] text-[#214B38] hover:border-[#214B38]'
+                                  }`}
+                                >
+                                  {qty} plates
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <label className="flex flex-col gap-1.5">
+                          <span className="text-xs font-bold text-[#49473B]">
+                            Or enter custom quantity
+                          </span>
+                          <input
+                            type="number"
+                            min="1"
+                            max="200"
+                            value={availableQty}
+                            onChange={(e) => setAvailableQty(e.target.value)}
+                            className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm font-bold text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
+                          />
+                        </label>
+
+                        <div>
+                          <span className="text-xs font-bold text-[#214B38] uppercase">
+                            Pickup Deadline Window
+                          </span>
+                          <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                            {TIME_PRESETS.map((tp) => {
+                              const selected = deadlineTime === tp.value;
+                              return (
+                                <button
+                                  key={tp.value}
+                                  type="button"
+                                  onClick={() => setDeadlineTime(tp.value)}
+                                  className={`rounded-[12px] border-2 py-3 text-center text-xs font-extrabold tabular-nums transition-colors ${
+                                    selected
+                                      ? 'border-[#214B38] bg-[#214B38] text-white'
+                                      : 'border-[#214B38]/40 bg-white text-[#214B38] hover:bg-[#FAF7EE]'
+                                  }`}
+                                >
+                                  By {tp.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* SCREEN 4: Price & Discount Boxes */}
+                    {createStep === 4 && (
+                      <div className="flex flex-col gap-5">
+                        <div>
+                          <h2 className="font-display text-xl font-extrabold text-[#214B38]">
+                            Set your fair surplus price
+                          </h2>
+                          <p className="mt-1 text-xs text-[#49473B]">
+                            Choose a discount box or type your own final price.
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                          {DISCOUNT_PRESETS.map((dp) => {
+                            const computedPkr =
+                              dp.pct === 100
+                                ? 0
+                                : Math.max(25, Math.round((origPkr || 520) * (1 - dp.pct / 100)));
+                            const computed = toInputPrice(computedPkr, currency);
+                            const selected = replatePrice === computed;
+                            return (
+                              <button
+                                key={dp.label}
+                                type="button"
+                                onClick={() => setReplatePrice(computed)}
+                                className={`rounded-[12px] border-2 py-3 text-center text-xs font-extrabold tabular-nums transition-colors ${
+                                  selected
+                                    ? 'border-[#214B38] bg-[#E3FF78] text-[#214B38]'
+                                    : 'border-[#214B38]/40 bg-[#FAF7EE] text-[#214B38] hover:border-[#214B38]'
+                                }`}
+                              >
+                                {dp.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <label className="flex flex-col gap-1 rounded-[14px] border-2 border-[#214B38]/30 bg-[#FAF7EE] p-4">
+                            <span className="text-xs font-bold text-[#214B38] uppercase">
+                              Original Price ({currency})
+                            </span>
+                            <input
+                              type="number"
+                              min={currency === 'USD' ? '0.50' : '20'}
+                              step={currency === 'USD' ? '0.25' : '1'}
+                              value={originalPrice}
+                              onChange={(e) => setOriginalPrice(e.target.value)}
+                              className="mt-1 w-full rounded-[10px] border-2 border-[#214B38] bg-white px-3.5 py-2.5 text-sm font-bold text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
+                            />
+                          </label>
+
+                          <label className="flex flex-col gap-1 rounded-[14px] border-2 border-[#214B38]/30 bg-[#FAF7EE] p-4">
+                            <span className="text-xs font-bold text-[#214B38] uppercase">
+                              Discounted RePlate Price ({currency})
+                            </span>
+                            <input
+                              type="number"
+                              min="0"
+                              step={currency === 'USD' ? '0.25' : '1'}
+                              value={replatePrice}
+                              onChange={(e) => setReplatePrice(e.target.value)}
+                              className="mt-1 w-full rounded-[10px] border-2 border-[#214B38] bg-white px-3.5 py-2.5 text-sm font-bold text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step Navigation Controls */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#CBC6B7] pt-4">
+                      {createStep > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCreateError('');
+                            setCreateStep((prev) => (prev > 1 ? ((prev - 1) as 1 | 2 | 3 | 4) : prev));
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#214B38] bg-white px-5 py-2.5 text-xs font-bold text-[#214B38] hover:bg-[#FAF7EE]"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5" />
+                          <span>Back</span>
+                        </button>
+                      ) : (
+                        <span className="text-xs font-medium text-[#49473B]">
+                          Quick 4-step batch setup
+                        </span>
+                      )}
+
+                      {createStep < 4 ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCreateError('');
+                            if (createStep === 2 && !dishName.trim()) {
+                              setCreateError('Please enter a food name.');
+                              return;
+                            }
+                            if (createStep === 3 && (!Number.isFinite(qtyNum) || qtyNum < 1)) {
+                              setCreateError('Please enter at least 1 available portion.');
+                              return;
+                            }
+                            setCreateStep((prev) => (prev < 4 ? ((prev + 1) as 1 | 2 | 3 | 4) : prev));
+                          }}
+                          className="inline-flex items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-7 py-3 text-sm font-extrabold text-[#214B38] transition-transform hover:-translate-y-0.5"
+                        >
+                          <span>Continue</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      ) : (
+                        <button
+                          type="submit"
+                          className="inline-flex items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-7 py-3 text-sm font-extrabold text-[#214B38] transition-transform hover:-translate-y-0.5"
+                        >
+                          <span>Publish Surplus Batch</span>
+                          <CheckCircle2 className="h-4 w-4" />
+                        </button>
+                      )}
                     </div>
-                  </div>
+                  </form>
 
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs font-bold text-[#214B38]">Food Name</span>
-                    <input
-                      type="text"
-                      required
-                      value={dishName}
-                      onChange={(e) => setDishName(e.target.value)}
-                      className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] focus:border-[#3567D6] focus:outline-none"
-                    />
-                  </label>
-
-                  <label className="flex flex-col gap-1">
-                    <span className="text-xs font-bold text-[#214B38]">
-                      Description &amp; Contents
-                    </span>
-                    <textarea
-                      rows={3}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] focus:border-[#3567D6] focus:outline-none"
-                    />
-                  </label>
-
-                  {/* Category & Dietary */}
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-bold text-[#214B38]">Category &amp; Dietary</span>
-                    <div className="flex flex-wrap gap-2">
-                      {LISTING_TAGS.map((tag) => {
-                        const active = selectedTags.includes(tag.id);
-                        return (
-                          <button
-                            key={tag.id}
-                            type="button"
-                            onClick={() => toggleListingTag(tag.id)}
-                            aria-pressed={active}
-                            className={`rounded-full border-2 border-[#214B38] px-4 py-1 text-xs font-bold transition-colors ${
-                              active
-                                ? 'bg-[#214B38] text-white'
-                                : 'bg-white text-[#214B38] hover:bg-[#F4EFDF]'
-                            }`}
-                          >
-                            {tag.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Pricing & Quantity */}
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#214B38]">Original Price (₹)</span>
-                      <input
-                        type="number"
-                        min="20"
-                        value={originalPrice}
-                        onChange={(e) => setOriginalPrice(e.target.value)}
-                        className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#214B38]">
-                        Discounted Price (₹)
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={replatePrice}
-                        onChange={(e) => setReplatePrice(e.target.value)}
-                        className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#214B38]">Available Qty</span>
-                      <input
-                        type="number"
-                        min="1"
-                        max="200"
-                        value={availableQty}
-                        onChange={(e) => setAvailableQty(e.target.value)}
-                        className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
-                    <label className="flex flex-col gap-1">
-                      <span className="text-xs font-bold text-[#214B38]">Pickup Deadline</span>
-                      <input
-                        type="time"
-                        value={deadlineTime}
-                        onChange={(e) => setDeadlineTime(e.target.value)}
-                        className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] tabular-nums focus:border-[#3567D6] focus:outline-none"
-                      />
-                    </label>
-                    <div className="flex items-center justify-between rounded-[14px] border border-[#214B38] bg-[#FAFFE3] px-4 py-2.5">
-                      <span className="text-xs font-bold text-[#214B38]">Auto-Discount</span>
-                      <span className="rounded-[6px] border border-[#214B38] bg-[#E3FF78] px-2.5 py-0.5 text-xs font-bold text-[#214B38] tabular-nums">
-                        {autoDiscountPct === 100
-                          ? 'FREE DONATION'
-                          : `-${autoDiscountPct}% OFF`}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full rounded-full border-2 border-[#214B38] bg-[#E3FF78] py-3.5 text-sm font-bold text-[#214B38] transition-transform hover:-translate-y-0.5"
-                  >
-                    Publish Surplus Listing
-                  </button>
-                </form>
-
-                {/* Right Live Customer Preview */}
-                <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:col-span-5">
+                  {/* Right Live Customer Preview */}
+                  <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:col-span-5">
                   <span className="inline-flex self-start rounded-full border border-[#3567D6] bg-white px-3 py-1 text-xs font-bold text-[#3567D6] uppercase">
                     LIVE CUSTOMER PREVIEW
                   </span>
@@ -1159,10 +1633,10 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                       <div className="flex items-baseline justify-between border-t border-[#CBC6B7] pt-3">
                         <div className="flex items-baseline gap-2 tabular-nums">
                           <span className="font-display text-lg font-extrabold text-[#214B38]">
-                            {discNum === 0 ? 'FREE' : `₹${discNum || 0}`}
+                            {formatMoney(discPkr, currency, { showFreeLabel: true })}
                           </span>
                           <span className="text-sm text-[#49473B] line-through">
-                            ₹{origNum || 0}
+                            {formatMoney(origPkr, currency)}
                           </span>
                         </div>
                         <span className="text-xs font-bold text-[#3567D6] tabular-nums">
@@ -1173,6 +1647,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                   </article>
                 </aside>
               </div>
+              )}
             </>
           )}
 
@@ -1295,7 +1770,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                       <div className="flex items-center justify-between border-t border-[#214B38] pt-3 tabular-nums">
                         <span className="text-xs font-bold text-[#49473B]">Amount</span>
                         <span className="font-display text-lg font-extrabold text-[#214B38]">
-                          ₹{matchedReservation.totalPrice}
+                          {formatMoney(matchedReservation.totalPrice, currency, { showFreeLabel: true })}
                         </span>
                       </div>
                     </>
@@ -1445,10 +1920,10 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                             <strong className="text-[#0A3826]">FREE Rescue</strong>
                           ) : (
                             <>
-                              Sale Price: <strong className="text-[#214B38]">₹{meal.replatePrice}</strong>
+                              Sale Price: <strong className="text-[#214B38]">{formatMoney(meal.replatePrice, currency)}</strong>
                             </>
                           )}{' '}
-                          (Original ₹{meal.originalPrice}) ·{' '}
+                          (Original {formatMoney(meal.originalPrice, currency)}) ·{' '}
                           <Clock className="inline h-3 w-3" /> {meal.pickupWindow}
                         </p>
                       </div>
@@ -1538,7 +2013,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                           </span>
                         </div>
                         <p className="mt-1 text-sm text-[#49473B]">
-                          {row.quantity} × {row.dishName} · ₹{row.totalPrice} · {row.pickupWindow}
+                          {row.quantity} × {row.dishName} · {formatMoney(row.totalPrice, currency, { showFreeLabel: true })} · {row.pickupWindow}
                         </p>
                       </div>
                       {done ? (
@@ -1569,8 +2044,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                   Final 15-Minute Zero-Waste Free Donations
                 </h2>
                 <p className="mt-1 text-sm text-[#0A3826]">
-                  Drop any remaining batch to ₹0 in the final 15 minutes before kitchen close so
-                  hostel students or volunteers can claim it for free.
+                  Drop any remaining batch to free rescue in the final 15 minutes before kitchen
+                  close so nearby customers or volunteers can claim it for free.
                 </p>
               </div>
 
@@ -1590,8 +2065,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                           Current price:{' '}
                           <strong>
                             {meal.isFreeDonation || meal.replatePrice === 0
-                              ? '₹0 FREE DONATION'
-                              : `₹${meal.replatePrice}`}
+                              ? 'FREE DONATION'
+                              : formatMoney(meal.replatePrice, currency)}
                           </strong>{' '}
                           · {meal.pickupWindow}
                         </p>
@@ -1606,7 +2081,7 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                             : 'bg-[#214B38] text-white'
                         }`}
                       >
-                        {meal.isFreeDonation ? 'Free Donation Live ✓' : 'Convert to ₹0 Free Food'}
+                        {meal.isFreeDonation ? 'Free Donation Live ✓' : 'Convert to Free Food'}
                       </button>
                     </div>
                   ))}
@@ -1633,7 +2108,8 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                         #{item.code.replace(/[^0-9]/g, '')} · {item.dishName} (x{item.quantity})
                       </p>
                       <p className="text-xs text-[#49473B]">
-                        Picked up by {item.customerName || 'Student'} · ₹{item.totalPrice} collected
+                        Picked up by {item.customerName || 'Customer'} ·{' '}
+                        {formatMoney(item.totalPrice, currency, { showFreeLabel: true })} collected
                       </p>
                     </div>
                     <span className="rounded-full border border-[#214B38] bg-[#CDFBE1] px-3 py-0.5 text-xs font-bold text-[#0A3826]">
@@ -1717,11 +2193,14 @@ export const PartnerPortalPage: React.FC<PartnerPortalPageProps> = ({
                 </div>
 
                 <label className="flex flex-col gap-1">
-                  <span className="text-xs font-bold text-[#214B38]">Pickup Landmark</span>
+                  <span className="text-xs font-bold text-[#214B38]">
+                    Location / City &amp; Area Landmark
+                  </span>
                   <input
                     type="text"
                     value={editShopNeighborhood}
                     onChange={(e) => setEditShopNeighborhood(e.target.value)}
+                    placeholder="e.g. Gulberg Main Boulevard, Lahore"
                     className="rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] focus:border-[#3567D6] focus:outline-none"
                   />
                 </label>

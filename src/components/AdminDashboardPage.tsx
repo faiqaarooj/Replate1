@@ -20,6 +20,8 @@ import {
 import {
   AREA_LABELS,
   AreaKey,
+  CurrencyCode,
+  formatMoney,
   INITIAL_COMPLAINTS,
   PlatformComplaint,
   Reservation,
@@ -41,6 +43,7 @@ interface AdminDashboardPageProps {
   meals: SurplusMeal[];
   reservations: Reservation[];
   applications: VendorApplication[];
+  currency?: CurrencyCode;
   initialTab?: AdminTab;
   initialFocusAppId?: string | null;
   onUpdateApplication: (id: string, patch: Partial<VendorApplication>) => void;
@@ -51,22 +54,22 @@ interface AdminDashboardPageProps {
 }
 
 const SAMPLE_USERS = [
-  { id: 'u1', name: 'Ananya Sharma', campus: 'Christ University', mealsSaved: 12, status: 'Active' },
-  { id: 'u2', name: 'Rohan Kulkarni', campus: 'Christ University', mealsSaved: 9, status: 'Active' },
-  { id: 'u3', name: 'Meera Patel', campus: 'Koramangala 4th Block', mealsSaved: 17, status: 'Active' },
-  { id: 'u4', name: 'Kabir Verma', campus: 'SG Palya Hostel', mealsSaved: 4, status: '24h Cooldown' },
+  { id: 'u1', name: 'Amina Tariq', campus: 'University Gate Road', mealsSaved: 12, status: 'Active' },
+  { id: 'u2', name: 'Bilal Ahmed', campus: 'North Campus Gate', mealsSaved: 9, status: 'Active' },
+  { id: 'u3', name: 'Zainab Khan', campus: 'Gulberg Main Boulevard', mealsSaved: 17, status: 'Active' },
+  { id: 'u4', name: 'Hamza Raza', campus: 'Hostel Block B', mealsSaved: 4, status: '24h Cooldown' },
 ];
 
 const COORDINATOR_OPTIONS = [
   'Self (Primary Admin)',
-  'Campus Ops · Priya N.',
-  'Koramangala Ops · Arjun K.',
-  'Indiranagar Ops · Dev R.',
+  'Campus Ops · Sara N.',
+  'City Center Ops · Omar K.',
+  'Market Zone Ops · Farhan R.',
 ];
 
 const DISCOUNT_POLICY_OPTIONS = [
   '50–70% Standard Surplus',
-  'Student Budget Cap (≤ ₹80)',
+  'Student Budget Cap (≤ 220 PKR)',
   '50% + Mandatory Free Last-15m',
 ];
 
@@ -79,11 +82,15 @@ function buildDraftConfig(app: VendorApplication): VendorAssignedConfig {
   }
   const derivedArea: AreaKey =
     app.areaKey ||
-    (app.zone.toLowerCase().includes('campus') || app.zone.toLowerCase().includes('hostel')
+    (app.zone.toLowerCase().includes('campus') ||
+    app.zone.toLowerCase().includes('hostel') ||
+    app.zone.toLowerCase().includes('university')
       ? 'campus'
-      : app.zone.toLowerCase().includes('koramangala')
-      ? 'koramangala'
-      : 'indiranagar');
+      : app.zone.toLowerCase().includes('market') ||
+        app.zone.toLowerCase().includes('gulberg') ||
+        app.zone.toLowerCase().includes('bakery')
+      ? 'market'
+      : 'central');
 
   const reqs = app.requestedRequirements || [];
   return {
@@ -111,6 +118,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
   meals,
   reservations,
   applications,
+  currency = 'PKR',
   initialTab = 'overview',
   initialFocusAppId = null,
   onUpdateApplication,
@@ -260,7 +268,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
         m.vendorName,
         m.platesLeft > 0 ? 'Active' : 'SoldOut',
         'Live Feed',
-        `Rs ${m.replatePrice} (${m.platesLeft} left)`,
+        `${formatMoney(m.replatePrice, currency)} (${m.platesLeft} left)`,
       ]),
     ];
 
@@ -449,13 +457,13 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
               {selectedApp.contactName || 'Kitchen Manager'}
             </p>
             <p className="text-xs text-[#49473B] tabular-nums">
-              {selectedApp.phone || '+91 98450 00000'}
+              {selectedApp.phone || '+92 300 0000000'}
             </p>
           </div>
           <div>
             <p className="text-[11px] font-bold text-[#49473B] uppercase">Email &amp; Closing</p>
             <p className="mt-0.5 truncate text-xs font-bold text-[#214B38]">
-              {selectedApp.email || 'vendor@replate.in'}
+              {selectedApp.email || 'vendor@replate.co'}
             </p>
             <p className="text-xs text-[#49473B] tabular-nums">
               Closes {selectedApp.closingTime || '9:30 PM'} ·{' '}
@@ -512,7 +520,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                 }
                 className="rounded-[12px] border-2 border-[#214B38] bg-[#F4EFDF] px-3.5 py-2.5 text-sm font-bold text-[#214B38] focus:border-[#3567D6] focus:outline-none"
               >
-                {(['campus', 'koramangala', 'indiranagar'] as AreaKey[]).map((k) => (
+                {(['campus', 'central', 'market'] as AreaKey[]).map((k) => (
                   <option key={k} value={k}>
                     {AREA_LABELS[k]}
                   </option>
@@ -1133,7 +1141,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                     <div>
                       <p className="font-bold text-[#214B38]">{meal.dishName}</p>
                       <p className="text-xs text-[#49473B]">
-                        {meal.vendorName} · ₹{meal.replatePrice} ({meal.platesLeft} left)
+                        {meal.vendorName} · {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })} ({meal.platesLeft} left)
                       </p>
                     </div>
                     <button
@@ -1167,7 +1175,7 @@ export const AdminDashboardPage: React.FC<AdminDashboardPageProps> = ({
                         {r.code} · {r.dishName} (x{r.quantity})
                       </p>
                       <p className="text-xs text-[#49473B]">
-                        {r.vendorName} · ₹{r.totalPrice} · {r.pickupWindow}
+                        {r.vendorName} · {formatMoney(r.totalPrice, currency, { showFreeLabel: true })} · {r.pickupWindow}
                       </p>
                     </div>
                     <span

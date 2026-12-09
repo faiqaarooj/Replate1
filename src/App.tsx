@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ArrowUp } from 'lucide-react';
+import {
+  ArrowUpRight,
+  ArrowUp,
+  LocateFixed,
+  MapPin,
+  Search,
+  X,
+} from 'lucide-react';
 import {
   motion,
   useReducedMotion,
@@ -9,6 +16,8 @@ import {
 } from 'motion/react';
 import {
   AreaKey,
+  CurrencyCode,
+  formatMoney,
   HERO_CROISSANTS_IMAGE,
   HERO_THALI_IMAGE,
   INITIAL_RESERVATIONS,
@@ -22,18 +31,16 @@ import {
 } from './data/surplusMeals';
 import {
   BoyEatingSvg,
-  BoyWithSpoonSvg,
   FoodLoversPlateSvg,
   PlanetEarthSvg,
   RupeeNoteSvg,
   StorefrontSvg,
-  WalkingBoySvg,
 } from './components/Illustrations';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { ExploreSurplusPage } from './components/ExploreSurplusPage';
 import { CustomerAuthPage } from './components/CustomerAuthPage';
 import { CustomerDashboardPage, DashboardTab } from './components/CustomerDashboardPage';
-import { PartnerPortalPage, PartnerProfile } from './components/PartnerPortalPage';
+import { PartnerPortalPage, PartnerProfile, PartnerTab } from './components/PartnerPortalPage';
 import { AdminDashboardPage, AdminTab } from './components/AdminDashboardPage';
 import { VendorContactPage } from './components/VendorContactPage';
 import { VendorModal } from './components/VendorModal';
@@ -41,12 +48,14 @@ import { LegalModal } from './components/LegalModal';
 import { LoginModal, UserSession } from './components/LoginModal';
 import { ContactModal } from './components/ContactModal';
 
-const MEALS_STORAGE_KEY = 'replate_surplus_meals_v2';
-const RESERVATIONS_STORAGE_KEY = 'replate_reservations_v2';
+const MEALS_STORAGE_KEY = 'replate_surplus_meals_v3';
+const RESERVATIONS_STORAGE_KEY = 'replate_reservations_v3';
 const SESSION_STORAGE_KEY = 'replate_user_session_v1';
 const FAVORITES_STORAGE_KEY = 'replate_favorites_v1';
-const PARTNER_STORAGE_KEY = 'replate_partner_profile_v1';
-const VENDOR_APPS_STORAGE_KEY = 'replate_vendor_apps_v1';
+const PARTNER_STORAGE_KEY = 'replate_partner_profile_v2';
+const VENDOR_APPS_STORAGE_KEY = 'replate_vendor_apps_v2';
+const CURRENCY_STORAGE_KEY = 'replate_currency_v1';
+const LOCATION_STORAGE_KEY = 'replate_location_v1';
 const HERO_COLLAGE_IMAGE = '/assets/aistudio/RePlate___Hero_43355030.png';
 const PREFOOTER_BACKDROP_IMAGE = '/assets/aistudio/image_95b43004.png';
 
@@ -170,6 +179,24 @@ export default function App() {
     return INITIAL_VENDOR_APPLICATIONS;
   });
 
+  const [currency, setCurrency] = useState<CurrencyCode>(() => {
+    try {
+      const saved = localStorage.getItem(CURRENCY_STORAGE_KEY);
+      if (saved === 'USD' || saved === 'PKR') return saved;
+    } catch {
+      // Fallback to PKR default
+    }
+    return 'PKR';
+  });
+
+  const [locationQuery, setLocationQuery] = useState<string>(() => {
+    try {
+      return localStorage.getItem(LOCATION_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+
   const [activePage, setActivePage] = useState<
     | 'landing'
     | 'explore'
@@ -184,6 +211,7 @@ export default function App() {
   const [authAccountMode, setAuthAccountMode] = useState<'customer' | 'partner'>('customer');
   const [dashboardInitialTab, setDashboardInitialTab] = useState<DashboardTab>('home');
   const [dashboardFocusMealId, setDashboardFocusMealId] = useState<string | null>(null);
+  const [partnerInitialTab, setPartnerInitialTab] = useState<PartnerTab>('overview');
   const [adminInitialTab, setAdminInitialTab] = useState<AdminTab>('overview');
   const [adminFocusAppId, setAdminFocusAppId] = useState<string | null>(null);
   const [explorerFilter, setExplorerFilter] = useState('');
@@ -191,6 +219,22 @@ export default function App() {
   const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [legalTopic, setLegalTopic] = useState<'privacy' | 'terms' | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CURRENCY_STORAGE_KEY, currency);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [currency]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCATION_STORAGE_KEY, locationQuery);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [locationQuery]);
 
   useEffect(() => {
     try {
@@ -248,14 +292,18 @@ export default function App() {
     }
   }, [vendorApplications]);
 
-  const openExplorerWithFilter = (filterText = '') => {
+  const openExplorerWithFilter = (filterText = '', customLocation?: string) => {
     setExplorerFilter(filterText);
+    if (customLocation !== undefined) {
+      setLocationQuery(customLocation);
+    }
     setActivePage('explore');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const openPartnerPortal = () => {
     setVendorModalOpen(false);
+    setPartnerInitialTab('overview');
     setActivePage('partner');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -283,7 +331,7 @@ export default function App() {
     );
   };
 
-  const handleActivateVendorAsPartner = (app: VendorApplication) => {
+  const handleActivateVendorAsPartner = (app: VendorApplication, initialPartnerTab: PartnerTab = 'overview') => {
     const validType: VendorType =
       app.vendorType === 'Bakery' ||
       app.vendorType === 'Cafe' ||
@@ -294,7 +342,7 @@ export default function App() {
         ? 'Bakery'
         : 'Restaurant';
     const area: AreaKey =
-      app.assignedConfig?.areaKey || app.areaKey || 'koramangala';
+      app.assignedConfig?.areaKey || app.areaKey || 'central';
 
     setPartnerProfile({
       vendorName: app.partnerName,
@@ -303,6 +351,7 @@ export default function App() {
       neighborhood: app.assignedConfig?.assignedZone || app.zone,
       assignedConfig: app.assignedConfig,
     });
+    setPartnerInitialTab(initialPartnerTab);
     setActivePage('partner');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -335,7 +384,7 @@ export default function App() {
         email,
         role: 'partner',
       });
-      handleActivateVendorAsPartner(matchedVendor);
+      handleActivateVendorAsPartner(matchedVendor, 'create');
       return;
     }
 
@@ -354,9 +403,10 @@ export default function App() {
         vendorName: derivedName,
         vendorType: 'Hostel Mess',
         area: 'campus',
-        neighborhood: 'Christ University Campus',
+        neighborhood: locationQuery.trim() || 'University Gate Road',
       }
     );
+    setPartnerInitialTab('create');
     setActivePage('partner');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -440,6 +490,7 @@ export default function App() {
           meals={meals}
           reservations={reservations}
           applications={vendorApplications}
+          currency={currency}
           initialTab={adminInitialTab}
           initialFocusAppId={adminFocusAppId}
           onUpdateApplication={handleUpdateVendorApplication}
@@ -453,6 +504,7 @@ export default function App() {
         />
       ) : activePage === 'vendor-contact' ? (
         <VendorContactPage
+          initialLocation={locationQuery}
           onSubmitApplication={handleSubmitVendorApplication}
           onOpenPartnerLogin={openPartnerLogin}
           onBackToLanding={() => {
@@ -465,6 +517,9 @@ export default function App() {
           partner={partnerProfile}
           meals={meals}
           reservations={reservations}
+          currency={currency}
+          onChangeCurrency={setCurrency}
+          initialTab={partnerInitialTab}
           onSetPartner={setPartnerProfile}
           onAddSurplusMeal={handleAddSurplusMeal}
           onUpdateMeal={handleUpdateMeal}
@@ -481,6 +536,8 @@ export default function App() {
       ) : activePage === 'auth' || activePage === 'onboarding' ? (
         <CustomerAuthPage
           meals={meals}
+          currency={currency}
+          initialLocation={locationQuery}
           initialTab={authInitialTab}
           initialStep={activePage === 'onboarding' ? 'onboarding' : 'auth'}
           initialMode={authAccountMode}
@@ -488,6 +545,9 @@ export default function App() {
           approvedVendors={vendorApplications.filter((a) => a.decision === 'approved')}
           onCompleteAuth={(user, goToDashboard, focusMealId) => {
             setSession(user);
+            if (user.preferences?.areaZone) {
+              setLocationQuery(user.preferences.areaZone);
+            }
             if (goToDashboard) {
               setDashboardInitialTab(focusMealId ? 'explore' : 'home');
               setDashboardFocusMealId(focusMealId || null);
@@ -500,8 +560,6 @@ export default function App() {
             setActivePage(session?.role === 'student' ? 'dashboard' : 'landing');
             window.scrollTo({ top: 0, behavior: 'instant' });
           }}
-          onOpenVendorModal={openPartnerPortal}
-          onOpenVendorContact={openVendorContact}
         />
       ) : activePage === 'dashboard' && session ? (
         <CustomerDashboardPage
@@ -509,6 +567,10 @@ export default function App() {
           meals={meals}
           reservations={reservations}
           favoriteIds={favoriteIds}
+          currency={currency}
+          onChangeCurrency={setCurrency}
+          locationQuery={locationQuery}
+          onChangeLocationQuery={setLocationQuery}
           initialTab={dashboardInitialTab}
           initialMealId={dashboardFocusMealId}
           onToggleFavorite={handleToggleFavorite}
@@ -535,6 +597,10 @@ export default function App() {
           reservations={reservations}
           favoriteIds={favoriteIds}
           initialSearch={explorerFilter}
+          locationQuery={locationQuery}
+          onChangeLocationQuery={setLocationQuery}
+          currency={currency}
+          onChangeCurrency={setCurrency}
           session={session}
           onBackToLanding={() => {
             setActivePage('landing');
@@ -556,6 +622,10 @@ export default function App() {
       ) : (
         <LandingPageView
           session={session}
+          currency={currency}
+          onChangeCurrency={setCurrency}
+          locationQuery={locationQuery}
+          onChangeLocationQuery={setLocationQuery}
           onOpenExplorer={openExplorerWithFilter}
           onOpenVendorModal={openPartnerPortal}
           onOpenVendorContact={openVendorContact}
@@ -570,6 +640,8 @@ export default function App() {
       {/* Shared Modals */}
       <VendorModal
         isOpen={vendorModalOpen}
+        currency={currency}
+        defaultLocation={locationQuery}
         onClose={() => setVendorModalOpen(false)}
         onAddSurplusMeal={handleAddSurplusMeal}
         onViewListings={() => openExplorerWithFilter('')}
@@ -602,7 +674,11 @@ export default function App() {
 
 interface LandingPageViewProps {
   session: UserSession | null;
-  onOpenExplorer: (filterText?: string) => void;
+  currency: CurrencyCode;
+  onChangeCurrency: (next: CurrencyCode) => void;
+  locationQuery: string;
+  onChangeLocationQuery: (next: string) => void;
+  onOpenExplorer: (filterText?: string, customLocation?: string) => void;
   onOpenVendorModal: () => void;
   onOpenVendorContact: () => void;
   onOpenAdmin: () => void;
@@ -614,6 +690,10 @@ interface LandingPageViewProps {
 
 const LandingPageView: React.FC<LandingPageViewProps> = ({
   session,
+  currency,
+  onChangeCurrency,
+  locationQuery,
+  onChangeLocationQuery,
   onOpenExplorer,
   onOpenVendorModal,
   onOpenVendorContact,
@@ -623,28 +703,14 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
   onOpenLegal,
   onScrollToTop,
 }) => {
-  // Scroll-driven animation ONLY for the character moving toward the food
+  const [locating, setLocating] = useState(false);
+  const [locationHint, setLocationHint] = useState('');
   const prefersReducedMotion = useReducedMotion();
-  const storyStageRef = useRef<HTMLDivElement>(null);
   const tabletopRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress: storyProgress } = useScroll({
-    target: storyStageRef,
-    offset: ['start 85%', 'end 40%'],
-  });
-  const smoothStoryProgress = useSpring(storyProgress, {
-    stiffness: 120,
-    damping: 24,
-    mass: 0.45,
-  });
-
-  const topBoyX = useTransform(smoothStoryProgress, [0, 1], [-80, 18]);
-  const topBoyY = useTransform(smoothStoryProgress, [0, 0.5, 1], [-8, -14, 12]);
-  const topBoyRotate = useTransform(smoothStoryProgress, [0, 1], [-5, 4]);
 
   const { scrollYProgress: tabletopProgress } = useScroll({
     target: tabletopRef,
-    offset: ['start 92%', 'center 42%'],
+    offset: ['start 90%', 'center 48%'],
   });
   const smoothTabletopProgress = useSpring(tabletopProgress, {
     stiffness: 115,
@@ -652,9 +718,8 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
     mass: 0.45,
   });
 
-  const tableBoyX = useTransform(smoothTabletopProgress, [0, 1], [-96, 56]);
-  const tableBoyY = useTransform(smoothTabletopProgress, [0, 0.25, 0.5, 0.75, 1], [0, -9, 0, -7, 0]);
-  const tableBoyRotate = useTransform(smoothTabletopProgress, [0, 0.5, 1], [-3, 1, 4]);
+  const eaterX = useTransform(smoothTabletopProgress, [0, 1], [-22, 6]);
+  const eaterY = useTransform(smoothTabletopProgress, [0, 0.5, 1], [4, -4, 0]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F6F6F3] text-[#101420]">
@@ -783,33 +848,172 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
       </section>
 
       <main>
-        {/* SECTION 1: 01 / FOLLOW THE FOOD — STILL GOOD. JUST WAITING. */}
-        <section id="story" className="bg-grid-light relative pt-12 md:pt-16">
-          <div ref={storyStageRef} className="relative mx-auto max-w-6xl px-6">
-            {/* Subtle dashed path behind floating top-right food */}
-            <svg
-              viewBox="0 0 420 260"
-              fill="none"
-              className="pointer-events-none absolute top-0 right-6 hidden h-64 w-96 lg:block"
-              aria-hidden="true"
-            >
-              <path
-                d="M275 4 C390 25, 420 165, 290 225 C255 242, 225 250, 195 258"
-                stroke="#2454EE"
-                strokeOpacity="0.4"
-                strokeWidth="2.2"
-                strokeDasharray="6 7"
-              />
-            </svg>
+        {/* DEDICATED LOCATION FINDER & CURRENCY SECTION */}
+        <section
+          id="location-finder"
+          aria-labelledby="location-section-title"
+          className="border-b-2 border-[#101420]/10 bg-[#FAF7EE] py-10 md:py-12"
+        >
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="rounded-[28px] border-2 border-[#101420] bg-white p-6 shadow-md sm:p-8">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#101420]/12 pb-5 md:flex-row md:items-end">
+                <div>
+                  <p className="text-xs font-bold tracking-wider text-[#2454EE] uppercase">
+                    LOCATION FINDER &amp; CURRENCY
+                  </p>
+                  <h2
+                    id="location-section-title"
+                    className="mt-1 font-display text-2xl font-extrabold tracking-tight text-[#101420] uppercase sm:text-3xl"
+                  >
+                    SEARCH ANY AREA. PICK PKR OR USD.
+                  </h2>
+                  <p className="mt-1 text-sm text-[#101420]/70">
+                    Type any city, street, or campus to find nearby surplus kitchens—and view prices in your preferred currency.
+                  </p>
+                </div>
 
-            <div className="relative z-10 grid items-center gap-8 lg:grid-cols-12">
+                {/* PKR (Default) / USD Switcher */}
+                <div className="flex shrink-0 flex-col items-start gap-1.5 md:items-end">
+                  <span className="text-[11px] font-bold tracking-wide text-[#101420]/65 uppercase">
+                    Display Currency
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Currency selector"
+                    className="inline-flex rounded-full border-2 border-[#101420] bg-[#FAF7EE] p-1"
+                  >
+                    {(['PKR', 'USD'] as const).map((code) => {
+                      const active = currency === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => onChangeCurrency(code)}
+                          aria-pressed={active}
+                          className={`whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-extrabold transition-colors ${
+                            active
+                              ? 'bg-[#2454EE] text-white'
+                              : 'text-[#101420] hover:bg-white'
+                          }`}
+                        >
+                          {code === 'PKR' ? 'PKR (Rs)' : 'USD ($)'}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Location Search Form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  onOpenExplorer('', locationQuery.trim());
+                }}
+                className="mt-5 flex flex-col items-stretch gap-3 md:flex-row md:items-center"
+              >
+                <div className="relative flex flex-1 items-center">
+                  <MapPin
+                    aria-hidden="true"
+                    className="pointer-events-none absolute left-4 h-4 w-4 text-[#2454EE]"
+                  />
+                  <input
+                    id="landing-location-input"
+                    type="text"
+                    value={locationQuery}
+                    onChange={(e) => {
+                      onChangeLocationQuery(e.target.value);
+                      setLocationHint('');
+                    }}
+                    placeholder="Search your city, campus, or neighborhood..."
+                    aria-label="Location finder search bar"
+                    className="h-12 w-full rounded-full border-2 border-[#101420] bg-[#FAF7EE] pr-10 pl-11 text-sm font-medium text-[#101420] placeholder:text-[#101420]/50 focus:border-[#2454EE] focus:bg-white focus:outline-none"
+                  />
+                  {locationQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChangeLocationQuery('');
+                        setLocationHint('');
+                      }}
+                      aria-label="Clear location search"
+                      className="absolute right-3 flex h-7 w-7 items-center justify-center rounded-full text-[#101420]/60 hover:bg-[#101420]/10 hover:text-[#101420]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 sm:flex-nowrap">
+                  <button
+                    type="button"
+                    disabled={locating}
+                    onClick={() => {
+                      setLocating(true);
+                      setLocationHint('');
+                      if (typeof navigator !== 'undefined' && navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                          (pos) => {
+                            const lat = pos.coords.latitude.toFixed(2);
+                            const lng = pos.coords.longitude.toFixed(2);
+                            onChangeLocationQuery(`Near Me (${lat}, ${lng})`);
+                            setLocationHint('Using your current GPS coordinates.');
+                            setLocating(false);
+                          },
+                          () => {
+                            onChangeLocationQuery('Current Area');
+                            setLocationHint('Showing all nearby kitchens around your current area.');
+                            setLocating(false);
+                          },
+                          { timeout: 3500 }
+                        );
+                      } else {
+                        onChangeLocationQuery('Current Area');
+                        setLocating(false);
+                      }
+                    }}
+                    className="inline-flex h-12 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#101420] bg-white px-5 text-xs font-bold text-[#101420] transition-colors hover:bg-[#FAF7EE]"
+                  >
+                    <LocateFixed className="h-4 w-4 text-[#2454EE]" />
+                    <span>{locating ? 'Locating...' : 'Use My Location'}</span>
+                  </button>
+
+                  <button
+                    type="submit"
+                    className="inline-flex h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border-2 border-[#101420] bg-[#D9FF54] px-7 text-xs font-extrabold text-[#101420] transition-transform hover:scale-[1.02] sm:text-sm"
+                  >
+                    <Search className="h-4 w-4" />
+                    <span>Find Food Here</span>
+                  </button>
+                </div>
+              </form>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#101420]/70">
+                <span>
+                  {locationHint ||
+                    (locationQuery.trim()
+                      ? `Location filter set to “${locationQuery.trim()}”`
+                      : 'Leave blank to browse all live kitchens, or search any area.')}
+                </span>
+                <span className="font-mono font-bold text-[#2454EE] tabular-nums">
+                  Active currency: {currency === 'PKR' ? 'PKR (Rs)' : 'USD ($)'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 1: 01 / FOLLOW THE FOOD — STILL GOOD. JUST WAITING. */}
+        <section id="story" className="bg-grid-light relative pt-14 pb-10 md:pt-20 md:pb-14">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="grid items-center gap-10 lg:grid-cols-12">
               {/* Left Narrative Column */}
-              <div className="lg:col-span-6">
+              <div className="lg:col-span-5">
                 <p className="text-xs font-bold tracking-wider text-[#2454EE] uppercase">
                   01 / FOLLOW THE FOOD
                 </p>
                 <h2
-                  className="mt-3 font-display text-4xl leading-[0.98] font-extrabold tracking-tight text-[#101420] uppercase sm:text-5xl lg:text-[3.5rem]"
+                  className="mt-3 font-display text-4xl leading-[0.98] font-extrabold tracking-tight text-[#101420] uppercase sm:text-5xl"
                   style={{ textWrap: 'balance' }}
                 >
                   STILL GOOD.
@@ -817,124 +1021,131 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   JUST WAITING.
                 </h2>
                 <p className="mt-4 max-w-md text-base leading-relaxed text-[#101420]/75">
-                  Perfectly good surplus from nearby food partners. A second chance to land on
-                  someone&apos;s table.
+                  Fresh surplus batches from nearby kitchens and bakeries—ready to be claimed
+                  before closing instead of getting thrown out.
                 </p>
 
                 <div className="mt-7">
                   <button
                     type="button"
                     onClick={() => onOpenExplorer('')}
-                    className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#2454EE] px-5 text-xs font-bold tracking-wide text-white uppercase shadow-sm transition-transform duration-150 hover:scale-[1.02] hover:bg-[#183EC2] focus-visible:outline-2 focus-visible:outline-[#101420]"
+                    className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-[#2454EE] px-6 text-xs font-bold tracking-wide text-white uppercase shadow-sm transition-transform duration-150 hover:scale-[1.02] hover:bg-[#183EC2] focus-visible:outline-2 focus-visible:outline-[#101420]"
                   >
-                    02 / SOMEONE HUNGRY FINDS A SEAT
+                    <span>Explore nearby food</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Right Top Food + Scroll-Driven Character Moving to the Food */}
-              <div className="relative flex items-center justify-center gap-4 lg:col-span-6 lg:justify-end">
-                <motion.div
-                  style={
-                    prefersReducedMotion
-                      ? undefined
-                      : { x: topBoyX, y: topBoyY, rotate: topBoyRotate }
-                  }
-                  className="relative z-10 shrink-0 will-change-transform"
-                >
-                  <BoyWithSpoonSvg className="h-40 w-28 sm:h-44 sm:w-32" />
-                </motion.div>
-
-                <div className="relative flex items-center">
-                  <div className="h-40 w-40 overflow-hidden rounded-full border-4 border-white shadow-lg sm:h-48 sm:w-48">
-                    <ResilientPhoto
-                      src={HERO_THALI_IMAGE}
-                      alt="Fresh surplus Indian thali platter with rice, dal, curry, and roti"
-                      fallbackTitle="Surplus Indian Thali"
-                      className="h-full w-full object-cover"
-                    />
+              {/* Right Organized Tabletop Display (No floating duplicate images or colliding characters) */}
+              <div className="lg:col-span-7">
+                <div className="overflow-hidden rounded-[28px] border-2 border-[#101420] bg-white shadow-md">
+                  <div className="grid grid-cols-1 sm:grid-cols-2">
+                    <div className="relative h-56 overflow-hidden border-b-2 border-[#101420] sm:h-64 sm:border-r-2 sm:border-b-0">
+                      <ResilientPhoto
+                        src={HERO_THALI_IMAGE}
+                        alt="Fresh surplus Indian thali platter ready for evening pickup"
+                        fallbackTitle="Surplus Indian Thali"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-3 left-3 rounded-full border border-[#101420] bg-[#D9FF54] px-3 py-1 text-xs font-extrabold text-[#101420]">
+                        Hot Meals · 65% off
+                      </span>
+                    </div>
+                    <div className="relative h-56 overflow-hidden sm:h-64">
+                      <ResilientPhoto
+                        src={HERO_CROISSANTS_IMAGE}
+                        alt="Warm surplus bakery croissants packed in parchment"
+                        fallbackTitle="Bakery Croissants"
+                        className="h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-3 left-3 rounded-full border border-[#101420] bg-white px-3 py-1 text-xs font-extrabold text-[#101420]">
+                        Bakery Batches · 60% off
+                      </span>
+                    </div>
                   </div>
-                  <div className="relative z-20 -ml-8 mt-28 h-24 w-24 -rotate-6 overflow-hidden rounded-xl border-3 border-white shadow-md sm:h-28 sm:w-28">
-                    <ResilientPhoto
-                      src={HERO_CROISSANTS_IMAGE}
-                      alt="Flaky butter croissants on parchment paper"
-                      fallbackTitle="Bakery Croissants"
-                      className="h-full w-full object-cover"
-                    />
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#101420] bg-[#FAF7EE] px-5 py-3.5">
+                    <p className="text-xs font-bold text-[#101420]">
+                      Prepared today · Unsold before kitchen close
+                    </p>
+                    <span className="font-mono text-xs font-bold text-[#2454EE]">
+                      READY FOR PICKUP
+                    </span>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* Scalloped Sunlit Photo Tabletop Strip */}
-            <div ref={tabletopRef} className="relative mt-3 w-full">
-              {/* Masked Full-Bleed Sunlit Terracotta Photo Composite */}
-              <div className="mask-scallop-top relative h-72 w-full overflow-hidden bg-[#C76E51] sm:h-80 md:h-[23rem]">
-                {/* Left Portion: Croissants on Parchment */}
-                <div className="absolute inset-y-0 left-0 w-[52%]">
-                  <ResilientPhoto
-                    src={HERO_CROISSANTS_IMAGE}
-                    alt="Warm surplus bakery croissants on parchment paper"
-                    fallbackTitle="Croissants"
-                    className="h-full w-full object-cover object-center scale-110"
-                  />
-                </div>
-
-                {/* Right Portion: Overhead Indian Thali & Linen Napkin seamlessly blended */}
-                <div className="mask-blend-left absolute inset-y-0 right-0 w-[72%]">
-                  <ResilientPhoto
-                    src={HERO_THALI_IMAGE}
-                    alt="Overhead view of a sunlit Indian thali meal saved via RePlate"
-                    fallbackTitle="Thali Platter"
-                    className="h-full w-full object-cover object-center"
-                  />
-                </div>
-
-                {/* Warm Sunlit Atmosphere Overlay */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-r from-amber-100/10 via-transparent to-black/25"
-                />
-              </div>
-
-              {/* Character Standing on the Tabletop Moving Toward the Thali on Scroll */}
-              <motion.div
-                style={
-                  prefersReducedMotion
-                    ? undefined
-                    : { x: tableBoyX, y: tableBoyY, rotate: tableBoyRotate }
-                }
-                className="pointer-events-none absolute bottom-0 left-[22%] z-20 will-change-transform sm:left-[24%] md:left-[26%]"
-              >
-                <BoyEatingSvg className="h-44 w-32 drop-shadow-md sm:h-52 sm:w-36 md:h-56 md:w-40" />
-              </motion.div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 2: NEED, MET. */}
-        <section className="bg-grid-light relative pt-10 pb-16 md:pt-14 md:pb-24">
-          <div className="relative mx-auto max-w-6xl px-6">
-            {/* Dashed Path from Tabletop Character to Rupee & Walking Boy */}
-            <svg
-              viewBox="0 0 900 140"
-              fill="none"
-              className="pointer-events-none -mt-10 mb-2 hidden h-28 w-full md:block"
-              aria-hidden="true"
-            >
-              <path
-                d="M270 0 C310 65, 450 55, 595 130"
-                stroke="#2454EE"
-                strokeOpacity="0.4"
-                strokeWidth="2.2"
-                strokeDasharray="6 7"
-              />
-            </svg>
+        {/* SECTION 2: 02 / SOMEONE HUNGRY FINDS A SEAT — NEED, MET. */}
+        <section ref={tabletopRef} className="bg-grid-light relative py-12 md:py-18">
+          <div className="mx-auto max-w-6xl px-6">
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              {/* Left Clean Eating Story Card: Character sits beside the meal & savings */}
+              <div className="lg:col-span-7">
+                <div className="overflow-hidden rounded-[28px] border-2 border-[#101420] bg-white p-6 shadow-md sm:p-8">
+                  <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
+                    {/* Single Organized Character Moving to Eat */}
+                    <motion.div
+                      style={
+                        prefersReducedMotion ? undefined : { x: eaterX, y: eaterY }
+                      }
+                      className="flex shrink-0 flex-col items-center will-change-transform"
+                    >
+                      <BoyEatingSvg className="h-44 w-32 sm:h-48 sm:w-36" />
+                      <span className="mt-1 rounded-full border border-[#101420] bg-[#FAF7EE] px-3 py-0.5 text-[11px] font-bold text-[#101420]">
+                        Claimed at closing
+                      </span>
+                    </motion.div>
 
-            <div className="relative z-10 grid items-center gap-10 md:grid-cols-12">
-              <div className="md:col-span-5">
+                    {/* Clean Meal & Fair-Price Pairing */}
+                    <div className="flex w-full flex-1 flex-col gap-3 rounded-[20px] border-2 border-[#101420] bg-[#FAF7EE] p-4">
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#101420]">
+                          <ResilientPhoto
+                            src={HERO_THALI_IMAGE}
+                            alt="Evening surplus meal claimed via RePlate"
+                            fallbackTitle="Thali"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-display text-sm font-extrabold text-[#101420]">
+                            Homestyle Evening Thali
+                          </p>
+                          <p className="text-xs text-[#101420]/70">
+                            Picked up fresh before 9:30 PM
+                          </p>
+                          <div className="mt-1 flex items-baseline gap-2 tabular-nums">
+                            <span className="font-display text-lg font-extrabold text-[#2454EE]">
+                              {formatMoney(180, currency)}
+                            </span>
+                            <span className="text-xs text-[#101420]/50 line-through">
+                              {formatMoney(520, currency)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 border-t border-[#101420]/15 pt-3">
+                        <RupeeNoteSvg currency={currency} className="h-12 w-24 shrink-0" />
+                        <div className="text-right">
+                          <p className="font-display text-xs font-extrabold text-[#101420]">
+                            Full stomach.
+                          </p>
+                          <p className="text-xs text-[#101420]/75">On with the day.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Narrative Column */}
+              <div className="lg:col-span-5">
                 <p className="text-xs font-bold tracking-wider text-[#2454EE] uppercase">
-                  A GOOD MEAL, NOT A FULL-PRICE BILL.
+                  02 / SOMEONE HUNGRY FINDS A SEAT
                 </p>
                 <h2
                   className="mt-3 font-display text-4xl leading-[0.98] font-extrabold tracking-tight text-[#101420] uppercase sm:text-5xl"
@@ -944,44 +1155,12 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   <br />
                   MET.
                 </h2>
-                <p className="mt-4 max-w-sm text-base leading-relaxed text-[#101420]/75">
-                  The student gets a satisfying meal at a student-friendly price. Food is enjoyed,
-                  not thrown away.
+                <p className="mt-4 max-w-md text-base leading-relaxed text-[#101420]/75">
+                  Instead of ending up in a bin, that meal lands on someone&apos;s plate at 50–70%
+                  off. Good food is enjoyed, and the kitchen earns back its cost.
                 </p>
               </div>
-
-              <div className="flex flex-col items-center gap-3 md:col-span-4">
-                <RupeeNoteSvg className="h-28 w-48 drop-shadow-sm" />
-                <div className="text-center">
-                  <p className="font-display text-sm font-extrabold text-[#101420]">
-                    Full stomach.
-                  </p>
-                  <p className="font-display text-sm font-extrabold text-[#101420]">
-                    On with the day.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex justify-center md:col-span-3 md:justify-end">
-                <WalkingBoySvg className="h-44 w-32 sm:h-48 sm:w-36" />
-              </div>
             </div>
-
-            {/* Dashed Path Continuing Down from Walking Boy */}
-            <svg
-              viewBox="0 0 900 95"
-              fill="none"
-              className="pointer-events-none -mb-8 hidden h-24 w-full md:block"
-              aria-hidden="true"
-            >
-              <path
-                d="M780 0 C855 45, 815 88, 725 90"
-                stroke="#2454EE"
-                strokeOpacity="0.4"
-                strokeWidth="2.2"
-                strokeDasharray="6 7"
-              />
-            </svg>
           </div>
         </section>
 
@@ -1104,7 +1283,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                     For food businesses
                   </h3>
                   <div className="my-6 flex justify-center">
-                    <StorefrontSvg className="h-28 w-40" />
+                    <StorefrontSvg currency={currency} className="h-28 w-40" />
                   </div>
                   <ul className="space-y-2 text-sm font-medium text-[#101420]/90">
                     <li>— Recover value from surplus food.</li>
@@ -1204,7 +1383,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                       Check code &amp; hand over
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-white/80">
-                      Match their 4-digit code at your counter and collect cash or UPI.
+                      Match their 4-digit code at your counter and collect cash or digital payment.
                     </p>
                   </div>
                 </div>
@@ -1243,7 +1422,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                       TO INCOME.
                     </p>
                     <div className="my-5 flex justify-center">
-                      <StorefrontSvg className="h-24 w-32" />
+                      <StorefrontSvg currency={currency} className="h-24 w-32" />
                     </div>
                     <button
                       type="button"
@@ -1444,7 +1623,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                               Recover value from surplus food.
                             </p>
                           </div>
-                          <StorefrontSvg className="h-12 w-16 shrink-0" />
+                          <StorefrontSvg currency={currency} className="h-12 w-16 shrink-0" />
                         </button>
 
                         <div className="flex w-full items-center justify-between rounded-2xl bg-[#2E5CE0] px-4 py-4 text-left text-white">
@@ -1534,7 +1713,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                       onClick={() => onOpenContactModal()}
                       className="font-semibold text-[#DEFF7A] hover:underline"
                     >
-                      hello@replate.in
+                      hello@replate.co
                     </button>
                   </div>
                 </div>

@@ -72,7 +72,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#101420]/70">
                 Thanks for reaching out. Our team at{' '}
-                <span className="font-semibold text-[#101420]">hello@replate.in</span> will reply
+                <span className="font-semibold text-[#101420]">hello@replate.co</span> will reply
                 soon.
               </p>
               <button
@@ -88,7 +88,7 @@ export const ContactModal: React.FC<ContactModalProps> = ({ isOpen, onClose }) =
               <div className="flex items-center justify-between rounded-xl border border-[#101420]/10 bg-white px-4 py-3 text-xs">
                 <span className="inline-flex items-center gap-2 font-semibold text-[#101420]">
                   <Mail className="h-4 w-4 text-[#2454EE]" />
-                  hello@replate.in
+                  hello@replate.co
                 </span>
                 <span className="text-[#101420]/55">Direct support</span>
               </div>

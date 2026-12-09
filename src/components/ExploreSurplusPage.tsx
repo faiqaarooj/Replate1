@@ -3,7 +3,7 @@ import {
   ArrowLeft,
   ArrowUpDown,
   Clock,
-  LockOpen,
+  LocateFixed,
   MapPin,
   Search,
   Ticket,
@@ -12,8 +12,9 @@ import {
 } from 'lucide-react';
 import {
   AREA_LABELS,
-  AreaKey,
+  CurrencyCode,
   FoodCategory,
+  formatMoney,
   Reservation,
   SurplusMeal,
 } from '../data/surplusMeals';
@@ -25,6 +26,10 @@ interface ExploreSurplusPageProps {
   reservations: Reservation[];
   favoriteIds: string[];
   initialSearch?: string;
+  locationQuery?: string;
+  onChangeLocationQuery?: (next: string) => void;
+  currency?: CurrencyCode;
+  onChangeCurrency?: (next: CurrencyCode) => void;
   session: UserSession | null;
   onBackToLanding: () => void;
   onOpenLogin: () => void;
@@ -48,18 +53,15 @@ const CATEGORY_TABS: Array<{ id: CategoryFilter; label: string; mobileLabel: str
   { id: 'desserts', label: 'Desserts', mobileLabel: 'Desserts' },
 ];
 
-const AREA_CALLOUT_LABEL: Record<'all' | AreaKey, string> = {
-  all: 'KORAMANGALA & CAMPUS',
-  campus: 'CHRIST UNIVERSITY & HOSTELS',
-  koramangala: 'KORAMANGALA',
-  indiranagar: 'INDIRANAGAR & DOMLUR',
-};
-
 export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   meals,
   reservations,
   favoriteIds,
   initialSearch = '',
+  locationQuery: controlledLocation,
+  onChangeLocationQuery,
+  currency: controlledCurrency,
+  onChangeCurrency,
   session,
   onBackToLanding,
   onOpenLogin,
@@ -70,7 +72,22 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   onReserveMeal,
   onCancelReservation,
 }) => {
-  const [areaFilter, setAreaFilter] = useState<'all' | AreaKey>('all');
+  const [localLocation, setLocalLocation] = useState(controlledLocation ?? '');
+  const [localCurrency, setLocalCurrency] = useState<CurrencyCode>(controlledCurrency ?? 'PKR');
+  const [locating, setLocating] = useState(false);
+
+  const locationText = controlledLocation !== undefined ? controlledLocation : localLocation;
+  const setLocationText = (next: string) => {
+    setLocalLocation(next);
+    onChangeLocationQuery?.(next);
+  };
+
+  const currency: CurrencyCode = controlledCurrency ?? localCurrency;
+  const setCurrency = (next: CurrencyCode) => {
+    setLocalCurrency(next);
+    onChangeCurrency?.(next);
+  };
+
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [sortBy, setSortBy] = useState<SortOption>('nearest');
@@ -94,9 +111,29 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   const getDiscountPct = (meal: SurplusMeal) =>
     Math.round(((meal.originalPrice - meal.replatePrice) / meal.originalPrice) * 100);
 
+  const trimmedLocation = locationText.trim();
+  const isGenericCurrentLocation =
+    !trimmedLocation ||
+    trimmedLocation.toLowerCase() === 'current area' ||
+    trimmedLocation.toLowerCase().startsWith('near me');
+
+  const literalLocationMatches = useMemo(() => {
+    if (isGenericCurrentLocation) return meals;
+    const loc = trimmedLocation.toLowerCase();
+    return meals.filter(
+      (m) =>
+        m.neighborhood.toLowerCase().includes(loc) ||
+        AREA_LABELS[m.area].toLowerCase().includes(loc) ||
+        m.vendorName.toLowerCase().includes(loc)
+    );
+  }, [meals, trimmedLocation, isGenericCurrentLocation]);
+
+  const usingBroadAreaMatch = !isGenericCurrentLocation && literalLocationMatches.length === 0;
+
   const areaScopedMeals = useMemo(() => {
-    return meals.filter((m) => areaFilter === 'all' || m.area === areaFilter);
-  }, [meals, areaFilter]);
+    if (isGenericCurrentLocation || usingBroadAreaMatch) return meals;
+    return literalLocationMatches;
+  }, [meals, isGenericCurrentLocation, usingBroadAreaMatch, literalLocationMatches]);
 
   const liveMealsCount = useMemo(
     () => areaScopedMeals.filter((m) => m.platesLeft > 0).length,
@@ -110,8 +147,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
 
   const filteredMeals = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const list = meals.filter((meal) => {
-      if (areaFilter !== 'all' && meal.area !== areaFilter) return false;
+    const list = areaScopedMeals.filter((meal) => {
       if (categoryFilter !== 'all' && meal.category !== categoryFilter) return false;
       if (q) {
         const matches =
@@ -130,7 +166,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
       if (sortBy === 'discount') return getDiscountPct(b) - getDiscountPct(a);
       return a.distanceKm - b.distanceKm;
     });
-  }, [meals, areaFilter, categoryFilter, searchQuery, sortBy]);
+  }, [areaScopedMeals, categoryFilter, searchQuery, sortBy]);
 
   const selectedMeal = useMemo(
     () => (selectedMealId ? meals.find((m) => m.id === selectedMealId) || null : null),
@@ -153,7 +189,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
   };
 
   const resetAllFilters = () => {
-    setAreaFilter('all');
+    setLocationText('');
     setCategoryFilter('all');
     setSearchQuery('');
     setSortBy('nearest');
@@ -252,6 +288,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
           meal={meals.find((m) => m.id === confirmedPass.mealId)}
           secondsLeft={secondsLeft}
           isLoggedIn={Boolean(session)}
+          currency={currency}
           onBackToDeals={() => setConfirmedPass(null)}
           onGetDirections={() => {
             if (session && onOpenDashboard) {
@@ -275,6 +312,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
           meal={selectedMeal}
           isFavorite={favoriteIds.includes(selectedMeal.id)}
           secondsLeft={secondsLeft}
+          currency={currency}
           onBack={() => setSelectedMealId(null)}
           onToggleFavorite={onToggleFavorite}
           onClaim={handleClaimPlate}
@@ -287,12 +325,6 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
           className="grid grid-cols-1 items-end gap-5 lg:grid-cols-12 lg:gap-6"
         >
           <div className="flex flex-col gap-2.5 lg:col-span-8">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3567D6] bg-white px-3 py-0.5 text-[11px] font-bold tracking-[0.4px] text-[#3567D6] uppercase">
-                <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>NO LOGIN NEEDED TO BROWSE</span>
-              </span>
-            </div>
             <h1
               id="explore-heading"
               className="font-archivo text-[2rem] leading-[1.04] tracking-[-0.03em] text-[#214B38] uppercase sm:text-[2.75rem] lg:text-[3.25rem]"
@@ -301,15 +333,15 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
               EXPLORE ALL SURPLUS FOOD.
             </h1>
             <p className="max-w-prose text-sm leading-relaxed text-[#49473B] sm:text-base">
-              Browse every live meal across campus messes, bakeries, cafés, and restaurants before
-              signing in. Claim your plate when you&apos;re ready.
+              Browse every live meal across nearby kitchens, bakeries, cafés, and hostel messes in{' '}
+              {currency === 'PKR' ? 'PKR (Rs)' : 'USD ($)'} before signing in.
             </p>
           </div>
 
           {/* Live Count Callout Card */}
           <div className="flex flex-col gap-1 rounded-[20px] border-2 border-[#214B38] bg-[#E3FF78] p-5 sm:p-6 lg:col-span-4">
-            <span className="text-xs font-bold tracking-[0.3px] text-[#214B38] uppercase">
-              LIVE TONIGHT • {AREA_CALLOUT_LABEL[areaFilter]}
+            <span className="truncate text-xs font-bold tracking-[0.3px] text-[#214B38] uppercase">
+              LIVE TONIGHT • {trimmedLocation ? trimmedLocation.toUpperCase() : 'ALL LOCATIONS'}
             </span>
             <p className="font-archivo text-3xl leading-[1.08] tracking-tight text-[#214B38] tabular-nums sm:text-[2.5rem]">
               {liveMealsCount} MEALS
@@ -320,31 +352,72 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
           </div>
         </section>
 
-        {/* Search, Area & Category Filter Bar */}
+        {/* Search, Location Finder, Currency & Category Filter Bar */}
         <section
           aria-label="Filter surplus food"
           className="flex flex-col gap-4 rounded-[20px] border-2 border-[#214B38] bg-white p-4"
         >
-          <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:gap-4">
-            {/* Campus / Area Dropdown */}
-            <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
-              <MapPin className="h-4 w-4 shrink-0 text-[#002B74]" aria-hidden="true" />
-              <select
-                id="area-filter"
-                aria-label="Filter by campus or area"
-                value={areaFilter}
-                onChange={(e) => setAreaFilter(e.target.value as 'all' | AreaKey)}
-                className="w-full cursor-pointer bg-transparent pr-2 text-sm font-bold text-[#214B38] focus:outline-none md:w-auto"
-              >
-                {(Object.keys(AREA_LABELS) as Array<'all' | AreaKey>).map((key) => (
-                  <option key={key} value={key}>
-                    {AREA_LABELS[key]}
-                  </option>
-                ))}
-              </select>
+          <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center">
+            {/* Open Location Finder Search Bar */}
+            <div className="relative flex flex-1 items-center">
+              <MapPin
+                className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#3567D6]"
+                aria-hidden="true"
+              />
+              <input
+                id="location-finder"
+                type="text"
+                aria-label="Location finder search bar"
+                value={locationText}
+                onChange={(e) => setLocationText(e.target.value)}
+                placeholder="Location finder (city, campus, area)..."
+                className="w-full rounded-full border-2 border-[#214B38] bg-[#F4EFDF] py-2 pr-24 pl-10 text-sm font-semibold text-[#214B38] placeholder:font-normal placeholder:text-[#49473B] focus:border-[#3567D6] focus:bg-white focus:outline-none"
+              />
+              <div className="absolute right-2 flex items-center gap-1">
+                {locationText && (
+                  <button
+                    type="button"
+                    onClick={() => setLocationText('')}
+                    aria-label="Clear location"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-[#49473B] hover:bg-[#214B38]/10 hover:text-[#214B38]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={locating}
+                  onClick={() => {
+                    setLocating(true);
+                    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                          setLocationText(
+                            `Near Me (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`
+                          );
+                          setLocating(false);
+                        },
+                        () => {
+                          setLocationText('Current Area');
+                          setLocating(false);
+                        },
+                        { timeout: 3500 }
+                      );
+                    } else {
+                      setLocationText('Current Area');
+                      setLocating(false);
+                    }
+                  }}
+                  title="Use my current location"
+                  className="inline-flex items-center gap-1 rounded-full border border-[#214B38] bg-white px-2.5 py-1 text-[11px] font-bold text-[#214B38] hover:bg-[#E3FF78]"
+                >
+                  <LocateFixed className="h-3 w-3 text-[#3567D6]" />
+                  <span>{locating ? '...' : 'Near Me'}</span>
+                </button>
+              </div>
             </div>
 
-            {/* Search Input */}
+            {/* Dish Search Input */}
             <label className="relative flex flex-1 items-center">
               <span className="sr-only">Search all surplus meals</span>
               <Search
@@ -356,27 +429,68 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search thali, croissants, biryani, poke bowl, mess..."
-                className="w-full rounded-full border-2 border-[#214B38] bg-[#F4EFDF] py-2 pr-4 pl-10 text-sm text-[#214B38] placeholder:text-[#49473B] focus:border-[#3567D6] focus:outline-none"
+                placeholder="Search dish, restaurant, or bakery..."
+                className="w-full rounded-full border-2 border-[#214B38] bg-[#F4EFDF] py-2 pr-4 pl-10 text-sm text-[#214B38] placeholder:text-[#49473B] focus:border-[#3567D6] focus:bg-white focus:outline-none"
               />
             </label>
 
-            {/* Sort Select */}
-            <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
-              <ArrowUpDown className="h-4 w-4 shrink-0 text-[#214B38]" aria-hidden="true" />
-              <select
-                id="sort-select"
-                aria-label="Sort meals"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="w-full cursor-pointer bg-transparent pr-2 text-xs font-bold text-[#214B38] focus:outline-none md:w-auto"
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Currency Switcher: PKR (Default) | USD */}
+              <div
+                role="group"
+                aria-label="Currency selector"
+                className="inline-flex shrink-0 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-0.5"
               >
-                <option value="nearest">Nearest First</option>
-                <option value="price-low">Lowest Price</option>
-                <option value="discount">Biggest Discount</option>
-              </select>
+                {(['PKR', 'USD'] as const).map((code) => {
+                  const active = currency === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setCurrency(code)}
+                      aria-pressed={active}
+                      className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-extrabold transition-colors ${
+                        active ? 'bg-[#3567D6] text-white' : 'text-[#214B38] hover:bg-white'
+                      }`}
+                    >
+                      {code}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Sort Select */}
+              <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
+                <ArrowUpDown className="h-4 w-4 shrink-0 text-[#214B38]" aria-hidden="true" />
+                <select
+                  id="sort-select"
+                  aria-label="Sort meals"
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  className="cursor-pointer bg-transparent pr-1 text-xs font-bold text-[#214B38] focus:outline-none"
+                >
+                  <option value="nearest">Nearest First</option>
+                  <option value="price-low">Lowest Price</option>
+                  <option value="discount">Biggest Discount</option>
+                </select>
+              </div>
             </div>
           </div>
+
+          {usingBroadAreaMatch && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#3567D6] bg-[#EEF0FF] px-3.5 py-2 text-xs font-bold text-[#002B74]">
+              <span>
+                Showing live RePlate partner kitchens serving near “{trimmedLocation}”.
+              </span>
+              <button
+                type="button"
+                onClick={() => setLocationText('')}
+                className="underline hover:text-[#214B38]"
+              >
+                Clear location
+              </button>
+            </div>
+          )}
 
           {/* Category Chips */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#CBC6B7] pt-3">
@@ -497,10 +611,10 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
                     <div className="flex items-center justify-between gap-2 border-t border-[#CBC6B7] px-4 pt-3 pb-4">
                       <div className="flex items-baseline gap-1.5 tabular-nums">
                         <span className="font-display text-lg font-extrabold text-[#214B38]">
-                          ₹{meal.replatePrice}
+                          {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })}
                         </span>
                         <span className="text-sm text-[#49473B] line-through">
-                          ₹{meal.originalPrice}
+                          {formatMoney(meal.originalPrice, currency)}
                         </span>
                       </div>
 
@@ -682,7 +796,7 @@ export const ExploreSurplusPage: React.FC<ExploreSurplusPageProps> = ({
                       <div className="text-right">
                         <p className="text-[11px] text-[#49473B]">Pay at pickup</p>
                         <p className="font-mono text-base font-bold text-[#214B38] tabular-nums">
-                          ₹{res.totalPrice}
+                          {formatMoney(res.totalPrice, currency, { showFreeLabel: true })}
                         </p>
                       </div>
                       <button

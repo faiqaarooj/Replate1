@@ -3,37 +3,45 @@ import { X, ArrowUpRight, Check } from 'lucide-react';
 import {
   AREA_LABELS,
   AreaKey,
+  CurrencyCode,
   FoodCategory,
+  formatMoney,
+  fromInputPrice,
   HERO_CROISSANTS_IMAGE,
   HERO_THALI_IMAGE,
   KRAFT_BOWL_IMAGE,
   SurplusMeal,
+  toInputPrice,
   VendorType,
 } from '../data/surplusMeals';
 
 interface VendorModalProps {
   isOpen: boolean;
+  currency?: CurrencyCode;
+  defaultLocation?: string;
   onClose: () => void;
   onAddSurplusMeal: (meal: SurplusMeal) => void;
   onViewListings: () => void;
 }
 
 const VENDOR_TYPES: VendorType[] = ['Restaurant', 'Cafe', 'Bakery', 'Hostel Mess'];
-const AREA_OPTIONS: AreaKey[] = ['campus', 'koramangala', 'indiranagar'];
+const AREA_OPTIONS: AreaKey[] = ['campus', 'central', 'market'];
 
 export const VendorModal: React.FC<VendorModalProps> = ({
   isOpen,
+  currency = 'PKR',
+  defaultLocation = '',
   onClose,
   onAddSurplusMeal,
   onViewListings,
 }) => {
   const [vendorName, setVendorName] = useState('');
   const [vendorType, setVendorType] = useState<VendorType>('Restaurant');
-  const [area, setArea] = useState<AreaKey>('koramangala');
-  const [neighborhood, setNeighborhood] = useState('');
+  const [area, setArea] = useState<AreaKey>('central');
+  const [neighborhood, setNeighborhood] = useState(defaultLocation);
   const [dishName, setDishName] = useState('');
-  const [originalPrice, setOriginalPrice] = useState('220');
-  const [replatePrice, setReplatePrice] = useState('80');
+  const [originalPrice, setOriginalPrice] = useState(() => toInputPrice(520, currency));
+  const [replatePrice, setReplatePrice] = useState(() => toInputPrice(180, currency));
   const [platesLeft, setPlatesLeft] = useState('6');
   const [pickupWindow, setPickupWindow] = useState('Pickup by 9:30 PM');
   const [isVeg, setIsVeg] = useState(true);
@@ -59,7 +67,7 @@ export const VendorModal: React.FC<VendorModalProps> = ({
       return;
     }
     if (!Number.isFinite(orig) || !Number.isFinite(discounted) || orig <= 0 || discounted <= 0) {
-      setErrorMsg('Please enter valid meal prices in rupees.');
+      setErrorMsg('Please enter valid meal prices.');
       return;
     }
     if (discounted >= orig) {
@@ -97,8 +105,8 @@ export const VendorModal: React.FC<VendorModalProps> = ({
       area,
       neighborhood: neighborhood.trim(),
       distanceKm: 0.7,
-      originalPrice: Math.round(orig),
-      replatePrice: Math.round(discounted),
+      originalPrice: fromInputPrice(orig, currency),
+      replatePrice: fromInputPrice(discounted, currency),
       platesLeft: Math.round(qty),
       pickupWindow: pickupWindow.trim() || 'Pickup by 9:30 PM',
       isVeg,
@@ -160,7 +168,7 @@ export const VendorModal: React.FC<VendorModalProps> = ({
                 <span className="font-semibold text-[#101420]">{publishedMeal.dishName}</span> from{' '}
                 {publishedMeal.vendorName} are now listed at{' '}
                 <span className="font-mono font-bold text-[#2454EE]">
-                  ₹{publishedMeal.replatePrice}
+                  {formatMoney(publishedMeal.replatePrice, currency)}
                 </span>{' '}
                 for pickup during {publishedMeal.pickupWindow}.
               </p>
@@ -285,7 +293,7 @@ export const VendorModal: React.FC<VendorModalProps> = ({
                     required
                     value={neighborhood}
                     onChange={(e) => setNeighborhood(e.target.value)}
-                    placeholder="e.g. Koramangala 6th Block"
+                    placeholder="e.g. Gulberg Block H or Central Market"
                     className="h-11 w-full rounded-xl border border-[#101420]/15 bg-white px-3.5 text-sm text-[#101420] focus:border-[#2454EE] focus:outline-none"
                   />
                 </div>
@@ -294,12 +302,13 @@ export const VendorModal: React.FC<VendorModalProps> = ({
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-xs font-bold text-[#101420]" htmlFor="orig-price">
-                    Original Price (₹)
+                    Original Price ({currency})
                   </label>
                   <input
                     id="orig-price"
                     type="number"
-                    min="20"
+                    min={currency === 'USD' ? '0.50' : '20'}
+                    step={currency === 'USD' ? '0.25' : '1'}
                     required
                     value={originalPrice}
                     onChange={(e) => setOriginalPrice(e.target.value)}
@@ -309,12 +318,13 @@ export const VendorModal: React.FC<VendorModalProps> = ({
 
                 <div>
                   <label className="mb-1 block text-xs font-bold text-[#101420]" htmlFor="replate-price">
-                    RePlate Price (₹)
+                    RePlate Price ({currency})
                   </label>
                   <input
                     id="replate-price"
                     type="number"
-                    min="10"
+                    min={currency === 'USD' ? '0.25' : '10'}
+                    step={currency === 'USD' ? '0.25' : '1'}
                     required
                     value={replatePrice}
                     onChange={(e) => setReplatePrice(e.target.value)}

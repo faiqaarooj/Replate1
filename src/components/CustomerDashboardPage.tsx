@@ -11,6 +11,7 @@ import {
   Map as MapIcon,
   MapPin,
   Menu,
+  Navigation,
   ReceiptText,
   Search,
   Sparkles,
@@ -23,8 +24,9 @@ import {
 import { BookingConfirmationView, FoodDetailsView } from './MealFlowViews';
 import {
   AREA_LABELS,
-  AreaKey,
+  CurrencyCode,
   FoodCategory,
+  formatMoney,
   Reservation,
   SurplusMeal,
 } from '../data/surplusMeals';
@@ -44,6 +46,10 @@ interface CustomerDashboardPageProps {
   meals: SurplusMeal[];
   reservations: Reservation[];
   favoriteIds: string[];
+  currency?: CurrencyCode;
+  onChangeCurrency?: (next: CurrencyCode) => void;
+  locationQuery?: string;
+  onChangeLocationQuery?: (next: string) => void;
   initialTab?: DashboardTab;
   initialMealId?: string | null;
   onToggleFavorite: (mealId: string) => void;
@@ -69,6 +75,10 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   meals,
   reservations,
   favoriteIds,
+  currency: controlledCurrency,
+  onChangeCurrency,
+  locationQuery: controlledLocation,
+  onChangeLocationQuery,
   initialTab = 'home',
   initialMealId = null,
   onToggleFavorite,
@@ -82,13 +92,29 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  // Currency & open Location Finder state
+  const [localCurrency, setLocalCurrency] = useState<CurrencyCode>(controlledCurrency ?? 'PKR');
+  const [localLocation, setLocalLocation] = useState(controlledLocation ?? '');
+  const [locating, setLocating] = useState(false);
+
+  const currency: CurrencyCode = controlledCurrency ?? localCurrency;
+  const setCurrency = (next: CurrencyCode) => {
+    setLocalCurrency(next);
+    onChangeCurrency?.(next);
+  };
+
+  const locationText = controlledLocation !== undefined ? controlledLocation : localLocation;
+  const setLocationText = (next: string) => {
+    setLocalLocation(next);
+    onChangeLocationQuery?.(next);
+  };
+
   // Detail & confirmation sub-views
   const [selectedMealId, setSelectedMealId] = useState<string | null>(initialMealId);
   const [activeConfirmation, setActiveConfirmation] = useState<Reservation | null>(null);
   const [focusedVendorForMap, setFocusedVendorForMap] = useState<string | null>(null);
 
   // Explore filters inside dashboard
-  const [areaFilter, setAreaFilter] = useState<'all' | AreaKey>('all');
   const [categoryFilter, setCategoryFilter] = useState<'all' | FoodCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<'nearest' | 'price-low' | 'discount'>('nearest');
@@ -191,7 +217,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       return {
         ...slot,
         meal: matchedMeal,
-        price: matchedMeal?.replatePrice ?? 65,
+        price: matchedMeal?.replatePrice ?? 180,
         km,
         mins,
         modeName,
@@ -224,12 +250,13 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
   }, [session.name]);
 
   const universityShort =
-    session.preferences?.university?.split(' (')[0] || 'Christ University';
-  const areaZone = session.preferences?.areaZone || 'Koramangala & Hostel 4';
+    session.preferences?.university?.trim() || 'Local Campus & Area';
+  const areaZone =
+    locationText.trim() || session.preferences?.areaZone?.trim() || 'All Nearby Kitchens';
   const cravings = session.preferences?.cravings || ['Desi Meals', 'Pure Veg'];
 
-  const savedRupeesTotal = useMemo(() => {
-    const baseWalletSaved = 1480;
+  const savedWalletPkr = useMemo(() => {
+    const baseWalletSaved = 4200;
     const sessionSavings = reservations.reduce((acc, r) => {
       const meal = meals.find((m) => m.id === r.mealId);
       const orig = r.originalTotalPrice ?? (meal ? meal.originalPrice * r.quantity : r.totalPrice * 2.5);
@@ -240,10 +267,29 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
 
   const totalMealsSavedCount = 12 + reservations.reduce((acc, r) => acc + r.quantity, 0);
 
+  const trimmedLocation = locationText.trim();
+  const isGenericLocation =
+    !trimmedLocation ||
+    trimmedLocation.toLowerCase() === 'current area' ||
+    trimmedLocation.toLowerCase().startsWith('near me');
+
+  const literalLocationMatches = useMemo(() => {
+    if (isGenericLocation) return meals;
+    const loc = trimmedLocation.toLowerCase();
+    return meals.filter(
+      (m) =>
+        m.neighborhood.toLowerCase().includes(loc) ||
+        AREA_LABELS[m.area].toLowerCase().includes(loc) ||
+        m.vendorName.toLowerCase().includes(loc)
+    );
+  }, [meals, trimmedLocation, isGenericLocation]);
+
+  const usingBroadLocationMatch = !isGenericLocation && literalLocationMatches.length === 0;
+
   const filteredExploreMeals = useMemo(() => {
+    const locationPool = isGenericLocation || usingBroadLocationMatch ? meals : literalLocationMatches;
     const q = searchQuery.trim().toLowerCase();
-    const list = meals.filter((meal) => {
-      if (areaFilter !== 'all' && meal.area !== areaFilter) return false;
+    const list = locationPool.filter((meal) => {
       if (categoryFilter !== 'all' && meal.category !== categoryFilter) return false;
       if (q) {
         const hit =
@@ -261,7 +307,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       if (sortBy === 'discount') return getDiscountPct(b) - getDiscountPct(a);
       return a.distanceKm - b.distanceKm;
     });
-  }, [meals, areaFilter, categoryFilter, searchQuery, sortBy]);
+  }, [meals, literalLocationMatches, isGenericLocation, usingBroadLocationMatch, categoryFilter, searchQuery, sortBy]);
 
   const personalizedFeed = useMemo(() => {
     return meals
@@ -304,7 +350,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       {
         id: 'notif-3',
         title: 'Campus Chai Adda happy hour',
-        body: 'Samosa & Kulhad Chai Combo dropped to ₹30 (70% off) near University Gate.',
+        body: `Samosa & Kulhad Chai Combo dropped to ${formatMoney(90, currency)} (68% off) near North Campus Gate.`,
         time: '45 mins ago',
         mealId: 'meal-5',
       },
@@ -322,7 +368,26 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       ];
     }
     return base;
-  }, [reservations]);
+  }, [reservations, currency]);
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationText('Current Area');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      () => {
+        setLocating(false);
+        setLocationText('Current Area (GPS)');
+      },
+      () => {
+        setLocating(false);
+        setLocationText('Current Area');
+      },
+      { timeout: 3500 }
+    );
+  };
 
   const unreadCount = notifications.filter((n) => !readNotifIds.includes(n.id)).length;
 
@@ -436,15 +501,35 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
       </div>
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1 rounded-[16px] border-2 border-[#214B38] bg-[#F4EFDF] p-4">
-          <span className="text-[11px] font-bold tracking-wide text-[#002B74] uppercase">
-            Your Impact
-          </span>
+        <div className="flex flex-col gap-2 rounded-[16px] border-2 border-[#214B38] bg-[#F4EFDF] p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold tracking-wide text-[#002B74] uppercase">
+              Your Impact
+            </span>
+            <div
+              role="group"
+              aria-label="Currency selector"
+              className="inline-flex rounded-full border border-[#214B38] bg-white p-0.5 text-[10px] font-extrabold"
+            >
+              {(['PKR', 'USD'] as CurrencyCode[]).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCurrency(code)}
+                  className={`rounded-full px-2 py-0.5 transition-colors ${
+                    currency === code ? 'bg-[#214B38] text-[#E3FF78]' : 'text-[#214B38]'
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
+          </div>
           <p className="font-display text-lg font-extrabold text-[#214B38] tabular-nums">
             {totalMealsSavedCount} Meals Saved
           </p>
           <p className="text-xs font-medium text-[#49473B] tabular-nums">
-            ₹{savedRupeesTotal.toLocaleString('en-IN')} kept in your wallet
+            {formatMoney(savedWalletPkr, currency)} kept in your wallet
           </p>
         </div>
 
@@ -545,9 +630,11 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
         <div className="flex items-center justify-between gap-2 border-t border-[#CBC6B7] px-4 pt-3 pb-4">
           <div className="flex items-baseline gap-1.5 tabular-nums">
             <span className="font-display text-lg font-extrabold text-[#214B38]">
-              ₹{meal.replatePrice}
+              {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })}
             </span>
-            <span className="text-sm text-[#49473B] line-through">₹{meal.originalPrice}</span>
+            <span className="text-sm text-[#49473B] line-through">
+              {formatMoney(meal.originalPrice, currency)}
+            </span>
           </div>
           <button
             type="button"
@@ -612,6 +699,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
           <BookingConfirmationView
             reservation={activeConfirmation}
             meal={meals.find((m) => m.id === activeConfirmation.mealId)}
+            currency={currency}
             secondsLeft={secondsLeft}
             isLoggedIn
             onBackToDeals={() => {
@@ -632,6 +720,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
         ) : selectedMeal ? (
           <FoodDetailsView
             meal={selectedMeal}
+            currency={currency}
             isFavorite={favoriteIds.includes(selectedMeal.id)}
             secondsLeft={secondsLeft}
             onBack={() => setSelectedMealId(null)}
@@ -731,7 +820,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       {totalMealsSavedCount}
                     </p>
                     <p className="mt-0.5 text-xs text-[#49473B]">
-                      Across campus &amp; Koramangala
+                      Across active nearby kitchens
                     </p>
                   </div>
                   <div className="rounded-[16px] border-2 border-[#214B38] bg-white p-5">
@@ -739,7 +828,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       Money Kept in Wallet
                     </span>
                     <p className="mt-1 font-archivo text-3xl text-[#214B38] tabular-nums">
-                      ₹{savedRupeesTotal.toLocaleString('en-IN')}
+                      {formatMoney(savedWalletPkr, currency)}
                     </p>
                     <p className="mt-0.5 text-xs text-[#49473B]">
                       50–70% saved on every plate
@@ -782,26 +871,41 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     EXPLORE SURPLUS FOOD.
                   </h1>
                   <p className="text-sm text-[#49473B]">
-                    Filter by area, kitchen type, or price. Click any dish to reserve your portion.
+                    Search any location, filter by kitchen type, or switch between PKR and USD.
                   </p>
                 </div>
 
                 <section className="flex flex-col gap-4 rounded-[20px] border-2 border-[#214B38] bg-white p-4">
-                  <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center">
-                    <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
-                      <MapPin className="h-4 w-4 text-[#002B74]" />
-                      <select
-                        aria-label="Filter by area"
-                        value={areaFilter}
-                        onChange={(e) => setAreaFilter(e.target.value as 'all' | AreaKey)}
-                        className="bg-transparent text-xs font-bold text-[#214B38] focus:outline-none"
+                  <div className="flex flex-col items-stretch gap-3 lg:flex-row lg:items-center">
+                    <div className="relative flex flex-1 items-center rounded-full border-2 border-[#214B38] bg-[#F4EFDF] pr-2">
+                      <MapPin className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-[#002B74]" />
+                      <input
+                        type="text"
+                        aria-label="Location finder"
+                        value={locationText}
+                        onChange={(e) => setLocationText(e.target.value)}
+                        placeholder="Search any city, area, or campus..."
+                        className="w-full min-w-0 bg-transparent px-2.5 py-2 text-sm font-medium text-[#214B38] placeholder:text-[#49473B] focus:outline-none"
+                      />
+                      {locationText && (
+                        <button
+                          type="button"
+                          onClick={() => setLocationText('')}
+                          aria-label="Clear location filter"
+                          className="mr-1 rounded-full p-1 text-[#49473B] hover:bg-white hover:text-[#214B38]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleUseCurrentLocation}
+                        disabled={locating}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#214B38] bg-white px-2.5 py-1 text-[11px] font-bold text-[#214B38] whitespace-nowrap hover:bg-[#E3FF78]"
                       >
-                        {(Object.keys(AREA_LABELS) as Array<'all' | AreaKey>).map((key) => (
-                          <option key={key} value={key}>
-                            {AREA_LABELS[key]}
-                          </option>
-                        ))}
-                      </select>
+                        <Navigation className="h-3 w-3" />
+                        <span>{locating ? 'Locating...' : 'Near Me'}</span>
+                      </button>
                     </div>
 
                     <label className="relative flex flex-1 items-center">
@@ -815,22 +919,61 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       />
                     </label>
 
-                    <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
-                      <ArrowUpDown className="h-4 w-4 text-[#214B38]" />
-                      <select
-                        aria-label="Sort meals"
-                        value={sortBy}
-                        onChange={(e) =>
-                          setSortBy(e.target.value as 'nearest' | 'price-low' | 'discount')
-                        }
-                        className="bg-transparent text-xs font-bold text-[#214B38] focus:outline-none"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div
+                        role="group"
+                        aria-label="Display currency"
+                        className="inline-flex shrink-0 items-center rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-0.5"
                       >
-                        <option value="nearest">Nearest First</option>
-                        <option value="price-low">Lowest Price</option>
-                        <option value="discount">Biggest Discount</option>
-                      </select>
+                        {(['PKR', 'USD'] as CurrencyCode[]).map((code) => (
+                          <button
+                            key={code}
+                            type="button"
+                            onClick={() => setCurrency(code)}
+                            className={`rounded-full px-3 py-1 text-xs font-extrabold whitespace-nowrap transition-colors ${
+                              currency === code
+                                ? 'bg-[#214B38] text-[#E3FF78]'
+                                : 'text-[#214B38] hover:bg-white'
+                            }`}
+                          >
+                            {code}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2">
+                        <ArrowUpDown className="h-4 w-4 text-[#214B38]" />
+                        <select
+                          aria-label="Sort meals"
+                          value={sortBy}
+                          onChange={(e) =>
+                            setSortBy(e.target.value as 'nearest' | 'price-low' | 'discount')
+                          }
+                          className="bg-transparent text-xs font-bold text-[#214B38] focus:outline-none"
+                        >
+                          <option value="nearest">Nearest First</option>
+                          <option value="price-low">Lowest Price</option>
+                          <option value="discount">Biggest Discount</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
+
+                  {usingBroadLocationMatch && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#3567D6]/40 bg-[#EEF0FF] px-3.5 py-2 text-xs text-[#002B74]">
+                      <span>
+                        Showing live RePlate partner kitchens serving near{' '}
+                        <strong>&ldquo;{trimmedLocation}&rdquo;</strong>.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setLocationText('')}
+                        className="font-bold underline"
+                      >
+                        Show all locations
+                      </button>
+                    </div>
+                  )}
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#CBC6B7] pt-3">
                     <div className="flex flex-wrap gap-2">
@@ -866,7 +1009,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                     <button
                       type="button"
                       onClick={() => {
-                        setAreaFilter('all');
+                        setLocationText('');
                         setCategoryFilter('all');
                         setSearchQuery('');
                       }}
@@ -953,10 +1096,10 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                           }}
                           className="w-full rounded-[12px] border-2 border-[#214B38] bg-[#F4EFDF] px-3.5 py-2 text-sm font-bold text-[#214B38] focus:border-[#3567D6] focus:outline-none"
                         >
-                          <option value="50,52">Campus Gate 2 (Current)</option>
-                          <option value="24,26">Hostel 4 Courtyard</option>
-                          <option value="65,34">Central Library Lawn</option>
-                          <option value="78,74">Koramangala 4th Block</option>
+                          <option value="50,52">{areaZone} (Center)</option>
+                          <option value="24,26">Campus Gate / Hostels</option>
+                          <option value="65,34">City Center Plaza</option>
+                          <option value="78,74">Market Square</option>
                           <option value="custom">Custom Map Pin ({Math.round(mapOrigin.x)}%, {Math.round(mapOrigin.y)}%)</option>
                         </select>
                       </label>
@@ -1000,7 +1143,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                           onClick={() => openMealDetails(mapVendors[selectedMapVendorIdx].meal)}
                           className="shrink-0 rounded-full bg-[#214B38] px-4 py-2 text-xs font-bold text-white hover:opacity-95"
                         >
-                          Claim ₹{mapVendors[selectedMapVendorIdx].price} →
+                          Claim {formatMoney(mapVendors[selectedMapVendorIdx].price, currency, { showFreeLabel: true })} →
                         </button>
                       </div>
                     )}
@@ -1028,7 +1171,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                                 {v.name}
                               </p>
                               <p className="truncate text-xs text-[#49473B]">
-                                {v.subtitle} • ₹{v.price}
+                                {v.subtitle} • {formatMoney(v.price, currency, { showFreeLabel: true })}
                                 {!inRange && ' (Outside radius)'}
                               </p>
                             </div>
@@ -1125,7 +1268,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                               v.pinClass
                             } ${selected ? 'ring-3 ring-[#3567D6]' : ''}`}
                           >
-                            {v.shortPin} • ₹{v.price}
+                            {v.shortPin} • {formatMoney(v.price, currency, { showFreeLabel: true })}
                           </button>
                         );
                       })}
@@ -1244,7 +1387,7 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                                     {res.vendorName} • {mealRef?.distanceKm ?? 0.3} km away
                                   </p>
                                   <p className="text-xs font-bold text-[#3567D6] tabular-nums">
-                                    {res.pickupWindow} • ₹{res.totalPrice}
+                                    {res.pickupWindow} • {formatMoney(res.totalPrice, currency, { showFreeLabel: true })}
                                   </p>
                                   <div className="mt-1.5 flex flex-wrap gap-2">
                                     <button
@@ -1512,18 +1655,37 @@ export const CustomerDashboardPage: React.FC<CustomerDashboardPageProps> = ({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div className="rounded-[12px] border border-[#214B38] bg-[#F4EFDF] p-3.5">
                         <p className="text-[11px] font-bold text-[#002B74] uppercase">
-                          University / Campus
+                          Saved Location
+                        </p>
+                        <p className="mt-1 text-sm font-bold text-[#214B38]">{areaZone}</p>
+                      </div>
+                      <div className="rounded-[12px] border border-[#214B38] bg-[#F4EFDF] p-3.5">
+                        <p className="text-[11px] font-bold text-[#002B74] uppercase">
+                          Campus / Landmark
                         </p>
                         <p className="mt-1 text-sm font-bold text-[#214B38]">{universityShort}</p>
                       </div>
                       <div className="rounded-[12px] border border-[#214B38] bg-[#F4EFDF] p-3.5">
                         <p className="text-[11px] font-bold text-[#002B74] uppercase">
-                          Preferred Area Zone
+                          Display Currency
                         </p>
-                        <p className="mt-1 text-sm font-bold text-[#214B38]">{areaZone}</p>
+                        <div className="mt-1 inline-flex rounded-full border border-[#214B38] bg-white p-0.5 text-xs font-extrabold">
+                          {(['PKR', 'USD'] as CurrencyCode[]).map((code) => (
+                            <button
+                              key={code}
+                              type="button"
+                              onClick={() => setCurrency(code)}
+                              className={`rounded-full px-3 py-0.5 transition-colors ${
+                                currency === code ? 'bg-[#214B38] text-[#E3FF78]' : 'text-[#214B38]'
+                              }`}
+                            >
+                              {code}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
 

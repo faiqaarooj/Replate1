@@ -9,7 +9,7 @@ import {
   Timer,
   Zap,
 } from 'lucide-react';
-import { FoodCategory, Reservation, SurplusMeal } from '../data/surplusMeals';
+import { CurrencyCode, FoodCategory, formatMoney, Reservation, SurplusMeal } from '../data/surplusMeals';
 
 const CATEGORY_DISPLAY_LABEL: Record<FoodCategory, string> = {
   mess: 'Desi Meals',
@@ -42,6 +42,7 @@ interface FoodDetailsViewProps {
   meal: SurplusMeal;
   isFavorite: boolean;
   secondsLeft: number;
+  currency?: CurrencyCode;
   onBack: () => void;
   onToggleFavorite: (mealId: string) => void;
   onClaim: (meal: SurplusMeal, quantity: number) => void;
@@ -51,6 +52,7 @@ export const FoodDetailsView: React.FC<FoodDetailsViewProps> = ({
   meal,
   isFavorite,
   secondsLeft,
+  currency = 'PKR',
   onBack,
   onToggleFavorite,
   onClaim,
@@ -173,11 +175,11 @@ export const FoodDetailsView: React.FC<FoodDetailsViewProps> = ({
         <aside className="flex flex-col gap-6 rounded-[20px] border-2 border-[#214B38] bg-white p-6 lg:sticky lg:top-24 lg:col-span-5">
           <div className="flex items-baseline justify-between border-b border-[#CBC6B7] pb-4">
             <div className="flex items-baseline gap-2.5 tabular-nums">
-              <span className="font-archivo text-[2.5rem] leading-none text-[#214B38]">
-                ₹{meal.replatePrice}
+              <span className="font-archivo text-[2.25rem] leading-none text-[#214B38] sm:text-[2.5rem]">
+                {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })}
               </span>
               <span className="font-display text-lg font-bold text-[#49473B] line-through">
-                ₹{meal.originalPrice}
+                {formatMoney(meal.originalPrice, currency)}
               </span>
             </div>
             <span className="inline-flex items-center rounded-full border border-[#214B38] bg-[#F58DB8] px-3 py-1 text-xs font-bold text-[#0A3826] tabular-nums">
@@ -253,7 +255,7 @@ export const FoodDetailsView: React.FC<FoodDetailsViewProps> = ({
               <span>
                 {soldOut
                   ? 'All Portions Claimed'
-                  : `Claim Meal • ₹${meal.replatePrice * safeQty}`}
+                  : `Claim Meal • ${formatMoney(meal.replatePrice * safeQty, currency, { showFreeLabel: true })}`}
               </span>
               {!soldOut && <Zap className="h-4 w-4" aria-hidden="true" />}
             </button>
@@ -272,6 +274,7 @@ interface BookingConfirmationViewProps {
   meal?: SurplusMeal;
   secondsLeft: number;
   isLoggedIn?: boolean;
+  currency?: CurrencyCode;
   onBackToDeals: () => void;
   onGetDirections: () => void;
   onViewBookings: () => void;
@@ -284,6 +287,7 @@ export const BookingConfirmationView: React.FC<BookingConfirmationViewProps> = (
   meal,
   secondsLeft,
   isLoggedIn = true,
+  currency = 'PKR',
   onBackToDeals,
   onGetDirections,
   onViewBookings,
@@ -389,7 +393,7 @@ export const BookingConfirmationView: React.FC<BookingConfirmationViewProps> = (
                     {reservation.dishName} (x{reservation.quantity})
                   </h2>
                   <span className="font-display text-lg font-bold text-[#214B38] tabular-nums">
-                    ₹{reservation.totalPrice}
+                    {formatMoney(reservation.totalPrice, currency, { showFreeLabel: true })}
                   </span>
                 </div>
                 <p className="text-sm text-[#49473B]">
@@ -408,7 +412,7 @@ export const BookingConfirmationView: React.FC<BookingConfirmationViewProps> = (
                 <p className="font-bold">Pickup Counter Address</p>
                 <p className="mt-1">
                   {reservation.vendorName} — {reservation.neighborhood}
-                  {meal ? ` (${meal.distanceKm} km walk from campus gate)` : ''}. Look for the
+                  {meal ? ` (${meal.distanceKm} km away)` : ''}. Look for the
                   RePlate Pickup Desk near the main counter.
                 </p>
               </div>

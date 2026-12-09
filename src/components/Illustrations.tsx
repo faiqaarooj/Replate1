@@ -1,4 +1,5 @@
 import React from 'react';
+import { CurrencyCode } from '../data/surplusMeals';
 
 export const BoyWithSpoonSvg: React.FC<{ className?: string }> = ({ className = 'w-28 h-36' }) => (
   <svg viewBox="0 0 120 165" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
@@ -69,7 +70,10 @@ export const BoyEatingSvg: React.FC<{ className?: string }> = ({ className = 'w-
   </svg>
 );
 
-export const RupeeNoteSvg: React.FC<{ className?: string }> = ({ className = 'w-44 h-28' }) => (
+export const RupeeNoteSvg: React.FC<{ className?: string; currency?: CurrencyCode }> = ({
+  className = 'w-44 h-28',
+  currency = 'PKR',
+}) => (
   <svg viewBox="0 0 210 120" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <g transform="rotate(6 105 60)">
       <rect x="14" y="18" width="182" height="84" rx="10" fill="#D9FF54" stroke="#101420" strokeWidth="3.5" />
@@ -77,14 +81,14 @@ export const RupeeNoteSvg: React.FC<{ className?: string }> = ({ className = 'w-
       <circle cx="105" cy="60" r="24" fill="#D9FF54" stroke="#101420" strokeWidth="2.5" />
       <text
         x="105"
-        y="69"
+        y={currency === 'PKR' ? '67' : '69'}
         textAnchor="middle"
         fill="#101420"
-        fontSize="28"
+        fontSize={currency === 'PKR' ? '22' : '28'}
         fontWeight="800"
         fontFamily="Plus Jakarta Sans, sans-serif"
       >
-        ₹
+        {currency === 'PKR' ? 'Rs' : '$'}
       </text>
       <circle cx="40" cy="40" r="4" fill="#101420" />
       <circle cx="170" cy="80" r="4" fill="#101420" />
@@ -199,7 +203,10 @@ export const FoodLoversPlateSvg: React.FC<{ className?: string }> = ({ className
   </svg>
 );
 
-export const StorefrontSvg: React.FC<{ className?: string }> = ({ className = 'w-36 h-24' }) => (
+export const StorefrontSvg: React.FC<{ className?: string; currency?: CurrencyCode }> = ({
+  className = 'w-36 h-24',
+  currency = 'PKR',
+}) => (
   <svg viewBox="0 0 170 110" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     {/* Building */}
     <rect x="34" y="42" width="94" height="50" rx="4" fill="#FFFFFF" stroke="#101420" strokeWidth="3.2" />
@@ -212,7 +219,9 @@ export const StorefrontSvg: React.FC<{ className?: string }> = ({ className = 'w
     <path d="M52 22 L48 42 M74 22 L72 42 M96 22 L98 42 M118 22 L122 42" stroke="#101420" strokeWidth="2.5" />
     {/* Coins */}
     <circle cx="130" cy="80" r="11" fill="#D9FF54" stroke="#101420" strokeWidth="2.8" />
-    <text x="130" y="84" textAnchor="middle" fill="#101420" fontSize="11" fontWeight="800">₹</text>
+    <text x="130" y="83.5" textAnchor="middle" fill="#101420" fontSize={currency === 'PKR' ? '9.5' : '12'} fontWeight="800">
+      {currency === 'PKR' ? 'Rs' : '$'}
+    </text>
   </svg>
 );
 

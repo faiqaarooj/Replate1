@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Building2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, LocateFixed, MapPin } from 'lucide-react';
 import {
   BAKERY_BAG_IMAGE,
+  CurrencyCode,
   CustomerPreferences,
+  formatMoney,
   SurplusMeal,
   VendorApplication,
 } from '../data/surplusMeals';
@@ -10,6 +12,8 @@ import { UserSession } from './LoginModal';
 
 interface CustomerAuthPageProps {
   meals: SurplusMeal[];
+  currency?: CurrencyCode;
+  initialLocation?: string;
   initialTab?: 'login' | 'register';
   initialStep?: 'auth' | 'onboarding';
   initialMode?: 'customer' | 'partner';
@@ -18,28 +22,14 @@ interface CustomerAuthPageProps {
   onCompleteAuth: (user: UserSession, goToDashboard: boolean, focusMealId?: string) => void;
   onCompletePartnerAuth?: (email: string, matchedVendor?: VendorApplication) => void;
   onBack: () => void;
-  onOpenVendorModal: () => void;
-  onOpenVendorContact?: () => void;
 }
-
-const UNIVERSITIES = [
-  'Christ University (Central Campus)',
-  'IIT Bombay (Powai Campus)',
-  'Delhi University (North Campus)',
-  'Not a student — Neighborhood Only',
-];
-
-const AREA_ZONES = [
-  'Koramangala & Hostel 4',
-  'SG Palya',
-  'Tavarekere',
-  'BTM 1st Stage',
-];
 
 const CRAVING_TAGS = ['Desi Meals', 'Pure Veg', 'Bakery', 'Late-Night Snacks'];
 
 export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   meals,
+  currency = 'PKR',
+  initialLocation = '',
   initialTab = 'login',
   initialStep = 'auth',
   initialMode = 'customer',
@@ -48,18 +38,13 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   onCompleteAuth,
   onCompletePartnerAuth,
   onBack,
-  onOpenVendorModal,
-  onOpenVendorContact,
 }) => {
   const [step, setStep] = useState<'auth' | 'onboarding'>(initialStep);
-  const [accountMode, setAccountMode] = useState<'customer' | 'partner'>(initialMode);
   const [authTab, setAuthTab] = useState<'login' | 'register'>(initialTab);
 
   // Auth form fields
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
-  const [partnerEmail, setPartnerEmail] = useState('');
-  const [partnerPassword, setPartnerPassword] = useState('');
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
   const [regPassword, setRegPassword] = useState('');
@@ -69,16 +54,17 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   // Pending authenticated user before onboarding finishes
   const [pendingUser, setPendingUser] = useState<UserSession | null>(session);
 
-  // Onboarding state
+  // Onboarding state (open location finder instead of hardcoded locations)
   const [university, setUniversity] = useState(
-    session?.preferences?.university || UNIVERSITIES[0]
+    session?.preferences?.university || 'Neighborhood Pickup'
   );
   const [areaZone, setAreaZone] = useState(
-    session?.preferences?.areaZone || AREA_ZONES[0]
+    session?.preferences?.areaZone || initialLocation || ''
   );
   const [cravings, setCravings] = useState<string[]>(
     session?.preferences?.cravings || ['Desi Meals', 'Pure Veg']
   );
+  const [locating, setLocating] = useState(false);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
   React.useEffect(() => {
@@ -90,19 +76,13 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
   }, [initialStep]);
 
   React.useEffect(() => {
-    setAccountMode(initialMode);
-    setAuthError('');
-    setForgotNotice('');
-  }, [initialMode]);
-
-  React.useEffect(() => {
     if (session) {
       setPendingUser(session);
     }
   }, [session]);
 
   const deriveNameFromEmail = (email: string) => {
-    const local = email.split('@')[0] || 'Student';
+    const local = email.split('@')[0] || 'Member';
     return local
       .split(/[._-]+/)
       .filter(Boolean)
@@ -124,6 +104,16 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
       return;
     }
 
+    const normalized = loginEmail.trim().toLowerCase();
+    const matchedVendor = approvedVendors.find(
+      (v) => v.email && v.email.trim().toLowerCase() === normalized
+    );
+
+    if ((initialMode === 'partner' || matchedVendor) && onCompletePartnerAuth) {
+      onCompletePartnerAuth(loginEmail.trim(), matchedVendor);
+      return;
+    }
+
     const existingPrefs = session?.email === loginEmail.trim() ? session.preferences : undefined;
     const user: UserSession = {
       name:
@@ -133,8 +123,8 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
       email: loginEmail.trim(),
       role: 'student',
       preferences: existingPrefs || {
-        university: UNIVERSITIES[0],
-        areaZone: AREA_ZONES[0],
+        university: 'Neighborhood Pickup',
+        areaZone: initialLocation.trim() || 'All Nearby Locations',
         cravings: ['Desi Meals', 'Pure Veg'],
         onboarded: true,
       },
@@ -160,6 +150,11 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
       return;
     }
 
+    if (initialMode === 'partner' && onCompletePartnerAuth) {
+      onCompletePartnerAuth(regEmail.trim());
+      return;
+    }
+
     const newUser: UserSession = {
       name: regName.trim(),
       email: regEmail.trim(),
@@ -168,31 +163,6 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
     setPendingUser(newUser);
     setStep('onboarding');
     window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-
-  const handlePartnerLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setAuthError('');
-    setForgotNotice('');
-
-    if (!partnerEmail.trim() || !partnerEmail.includes('@')) {
-      setAuthError('Please enter your verified kitchen email address.');
-      return;
-    }
-    if (partnerPassword.trim().length < 4) {
-      setAuthError('Please enter your partner password (at least 4 characters).');
-      return;
-    }
-
-    const normalized = partnerEmail.trim().toLowerCase();
-    const matched = approvedVendors.find(
-      (v) => v.email && v.email.trim().toLowerCase() === normalized
-    );
-    if (onCompletePartnerAuth) {
-      onCompletePartnerAuth(partnerEmail.trim(), matched);
-    } else {
-      onOpenVendorModal();
-    }
   };
 
   const toggleCraving = (tag: string) => {
@@ -216,32 +186,38 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
         if (cravings.includes('Late-Night Snacks') && meal.category === 'cafe') {
           score += 3;
         }
-        if (areaZone.includes('Hostel') && meal.area === 'campus') score += 2;
-        if (areaZone.includes('Koramangala') && meal.area === 'koramangala') score += 1;
+        const locLower = areaZone.trim().toLowerCase();
+        if (locLower && meal.neighborhood.toLowerCase().includes(locLower)) {
+          score += 3;
+        }
+        if (university.toLowerCase().includes('campus') && meal.area === 'campus') {
+          score += 1;
+        }
         return { meal, score };
       })
       .sort((a, b) => b.score - a.score || a.meal.distanceKm - b.meal.distanceKm);
 
     return scored.slice(0, 3).map((item) => item.meal);
-  }, [meals, cravings, areaZone]);
+  }, [meals, cravings, areaZone, university]);
 
   const finishOnboarding = (focusMealId?: string) => {
     const baseUser = pendingUser || {
-      name: 'Ananya Sharma',
-      email: 'ananya.sharma@campus.edu',
+      name: 'Amina Tariq',
+      email: 'amina@example.com',
       role: 'student' as const,
     };
     const prefs: CustomerPreferences = {
-      university,
-      areaZone,
+      university: university.trim() || 'Neighborhood Pickup',
+      areaZone: areaZone.trim() || 'All Nearby Locations',
       cravings,
       onboarded: true,
     };
     onCompleteAuth({ ...baseUser, preferences: prefs }, true, focusMealId);
   };
 
-  const firstName = (pendingUser?.name || 'Ananya').split(' ')[0].toUpperCase();
-  const shortUniversity = university.split(' (')[0];
+  const firstName = (pendingUser?.name || 'Member').split(' ')[0].toUpperCase();
+  const displayAreaLabel = areaZone.trim() || 'All Nearby Locations';
+  const shortUniversity = university.trim() || 'Local Area';
 
   if (step === 'onboarding') {
     return (
@@ -286,7 +262,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
           >
             <div className="flex flex-col gap-2">
               <span className="inline-flex self-start rounded-full border border-[#3567D6] bg-white px-3 py-0.5 text-[11px] font-bold tracking-wide text-[#3567D6] uppercase">
-                01 / SET YOUR CAMPUS &amp; AREA
+                01 / SET YOUR LOCATION
               </span>
               <h1
                 id="onboarding-title"
@@ -296,58 +272,79 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                 WHERE ARE YOU EATING TODAY?
               </h1>
               <p className="text-sm text-[#49473B]">
-                Pick your university and neighborhood so we can surface the closest hostel messes,
-                cafes, and bakeries.
+                Search any city, campus, or neighborhood so we can surface nearby kitchens, cafés,
+                and bakeries.
               </p>
             </div>
 
-            {/* Step 1: University Selector */}
+            {/* Step 1: Open Location Finder Search */}
             <div className="flex flex-col gap-1.5">
               <label
-                htmlFor="uni-select"
+                htmlFor="onboarding-location"
                 className="text-xs font-bold tracking-wide text-[#214B38] uppercase"
               >
-                1. Select University / Campus
+                1. City or Neighborhood Search
               </label>
-              <select
-                id="uni-select"
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
-                className="w-full rounded-[12px] border-2 border-[#214B38] bg-[#F4EFDF] px-4 py-2.5 text-sm font-bold text-[#214B38] focus:border-[#3567D6] focus:outline-none"
-              >
-                {UNIVERSITIES.map((uni) => (
-                  <option key={uni} value={uni}>
-                    {uni}
-                  </option>
-                ))}
-              </select>
+              <div className="relative flex items-center gap-2">
+                <div className="relative flex-1">
+                  <MapPin className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#3567D6]" />
+                  <input
+                    id="onboarding-location"
+                    type="text"
+                    value={areaZone}
+                    onChange={(e) => setAreaZone(e.target.value)}
+                    placeholder="Search city, area, or street (e.g. Gulberg, Downtown)..."
+                    className="w-full rounded-[12px] border-2 border-[#214B38] bg-[#F4EFDF] py-2.5 pr-4 pl-10 text-sm font-bold text-[#214B38] placeholder:font-normal placeholder:text-[#49473B] focus:border-[#3567D6] focus:bg-white focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={locating}
+                  onClick={() => {
+                    setLocating(true);
+                    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                          setAreaZone(
+                            `Near Me (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`
+                          );
+                          setLocating(false);
+                        },
+                        () => {
+                          setAreaZone('Current Area');
+                          setLocating(false);
+                        },
+                        { timeout: 3500 }
+                      );
+                    } else {
+                      setAreaZone('Current Area');
+                      setLocating(false);
+                    }
+                  }}
+                  className="inline-flex h-[44px] shrink-0 items-center gap-1 rounded-[12px] border-2 border-[#214B38] bg-white px-3 text-xs font-bold text-[#214B38] hover:bg-[#FAFFE3]"
+                >
+                  <LocateFixed className="h-3.5 w-3.5 text-[#3567D6]" />
+                  <span>{locating ? '...' : 'Near Me'}</span>
+                </button>
+              </div>
             </div>
 
-            {/* Step 2: Area / Hostel Zone Chips */}
-            <div className="flex flex-col gap-2">
-              <span className="text-xs font-bold tracking-wide text-[#214B38] uppercase">
-                2. Select Area or Hostel Zone
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {AREA_ZONES.map((zone) => {
-                  const active = areaZone === zone;
-                  return (
-                    <button
-                      key={zone}
-                      type="button"
-                      onClick={() => setAreaZone(zone)}
-                      aria-pressed={active}
-                      className={`rounded-full border-2 border-[#214B38] px-4 py-1.5 text-xs font-bold transition-colors ${
-                        active
-                          ? 'bg-[#214B38] text-white'
-                          : 'bg-white text-[#214B38] hover:bg-[#FAFFE3]'
-                      }`}
-                    >
-                      {zone}
-                    </button>
-                  );
-                })}
-              </div>
+            {/* Step 2: Campus or Landmark */}
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="onboarding-landmark"
+                className="text-xs font-bold tracking-wide text-[#214B38] uppercase"
+              >
+                2. Campus or Landmark (Optional)
+              </label>
+              <input
+                id="onboarding-landmark"
+                type="text"
+                value={university}
+                onChange={(e) => setUniversity(e.target.value)}
+                placeholder="e.g. Main University Gate, Central Plaza, or Neighborhood Only"
+                className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm font-bold text-[#214B38] placeholder:font-normal placeholder:text-[#49473B] focus:border-[#3567D6] focus:outline-none"
+              />
             </div>
 
             {/* Step 3: Taste & Diet */}
@@ -395,7 +392,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                   LIVE RECOMMENDATIONS FOR
                 </span>
                 <h2 id="recs-title" className="font-display text-lg font-extrabold text-[#214B38]">
-                  {shortUniversity} • {areaZone}
+                  {shortUniversity} • {displayAreaLabel}
                 </h2>
               </div>
               <span className="rounded-full border border-[#214B38] bg-white px-3 py-1 text-xs font-bold text-[#214B38] tabular-nums">
@@ -462,9 +459,11 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
 
                     <div className="shrink-0 text-right tabular-nums">
                       <p className="font-display text-lg font-extrabold text-[#214B38]">
-                        ₹{meal.replatePrice}
+                        {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })}
                       </p>
-                      <p className="text-sm text-[#49473B] line-through">₹{meal.originalPrice}</p>
+                      <p className="text-sm text-[#49473B] line-through">
+                        {formatMoney(meal.originalPrice, currency)}
+                      </p>
                     </div>
                   </button>
                 );
@@ -488,11 +487,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
           Back to RePlate
         </button>
 
-        <span className="text-xs font-bold text-[#49473B]">
-          {accountMode === 'partner'
-            ? 'Verified Partner Portal · Kitchen Sign In'
-            : 'Customer Portal · No fees to join'}
-        </span>
+        <span className="text-xs font-bold text-[#49473B]">No fees to join</span>
       </div>
 
       <main className="grid w-full max-w-5xl grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
@@ -502,7 +497,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
             <div className="flex items-center justify-between">
               <span className="font-archivo text-2xl tracking-tight text-white">replate</span>
               <span className="rounded-full border border-[#214B38] bg-[#E3FF78] px-3 py-1 text-xs font-bold text-[#214B38]">
-                {accountMode === 'partner' ? 'VERIFIED KITCHENS' : '50–70% OFF'}
+                50–70% OFF
               </span>
             </div>
 
@@ -510,15 +505,12 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
               className="font-archivo text-[2rem] leading-[1.06] text-white uppercase sm:text-[2.5rem]"
               style={{ textWrap: 'balance' }}
             >
-              {accountMode === 'partner'
-                ? 'TURN DAILY SURPLUS INTO INCOME.'
-                : 'GOOD FOOD. BETTER SECOND CHANCES.'}
+              GOOD FOOD. BETTER SECOND CHANCES.
             </h1>
 
             <p className="text-base leading-relaxed text-white/95">
-              {accountMode === 'partner'
-                ? 'Sign in with your verified kitchen email to post extra plates, check 4-digit pickup codes, and track daily payouts.'
-                : 'Join thousands of students saving surplus meals from campus messes, bakeries, and neighborhood cafes.'}
+              Save surplus meals from nearby kitchens, bakeries, and neighborhood cafes before
+              closing time.
             </p>
           </div>
 
@@ -548,84 +540,44 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
           </div>
         </section>
 
-        {/* Right Auth Card */}
-        <section className="flex flex-col justify-center gap-5 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-6">
-          {/* Role Switcher: Customer vs Food Partner */}
+        {/* Right Auth Card: Strictly Log In or Create Account */}
+        <section className="flex flex-col justify-center gap-6 rounded-[24px] border-2 border-[#214B38] bg-white p-6 sm:p-8 lg:col-span-6">
           <div
             role="tablist"
-            aria-label="Account role"
-            className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#FAF7EE] p-1"
+            aria-label="Authentication mode"
+            className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-1"
           >
             <button
               type="button"
               role="tab"
-              aria-selected={accountMode === 'customer'}
+              aria-selected={authTab === 'login'}
               onClick={() => {
-                setAccountMode('customer');
+                setAuthTab('login');
                 setAuthError('');
                 setForgotNotice('');
               }}
-              className={`rounded-full py-2 text-xs font-bold transition-colors sm:text-sm ${
-                accountMode === 'customer' ? 'bg-[#3567D6] text-white' : 'text-[#214B38]'
+              className={`rounded-full py-2 text-sm font-bold transition-colors ${
+                authTab === 'login' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
               }`}
             >
-              Customer / Student
+              Log In
             </button>
             <button
               type="button"
               role="tab"
-              aria-selected={accountMode === 'partner'}
+              aria-selected={authTab === 'register'}
               onClick={() => {
-                setAccountMode('partner');
+                setAuthTab('register');
                 setAuthError('');
                 setForgotNotice('');
               }}
-              className={`rounded-full py-2 text-xs font-bold transition-colors sm:text-sm ${
-                accountMode === 'partner' ? 'bg-[#214B38] text-[#E3FF78]' : 'text-[#214B38]'
+              className={`rounded-full py-2 text-sm font-bold transition-colors ${
+                authTab === 'register' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
               }`}
             >
-              Verified Vendor
+              Create Account
             </button>
           </div>
-
-          {accountMode === 'customer' && (
-            <div
-              role="tablist"
-              aria-label="Authentication mode"
-              className="grid grid-cols-2 gap-1 rounded-full border-2 border-[#214B38] bg-[#F4EFDF] p-1"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authTab === 'login'}
-                onClick={() => {
-                  setAuthTab('login');
-                  setAuthError('');
-                  setForgotNotice('');
-                }}
-                className={`rounded-full py-2 text-sm font-bold transition-colors ${
-                  authTab === 'login' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
-                }`}
-              >
-                Log In
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authTab === 'register'}
-                onClick={() => {
-                  setAuthTab('register');
-                  setAuthError('');
-                  setForgotNotice('');
-                }}
-                className={`rounded-full py-2 text-sm font-bold transition-colors ${
-                  authTab === 'register' ? 'bg-[#214B38] text-white' : 'text-[#214B38]'
-                }`}
-              >
-                Create Account
-              </button>
-            </div>
-          )}
 
           {authError && (
             <div
@@ -642,99 +594,13 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
             </div>
           )}
 
-          {accountMode === 'partner' ? (
-            <form onSubmit={handlePartnerLoginSubmit} className="flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-2xl font-extrabold text-[#214B38]">
-                    Partner Kitchen Log In
-                  </h2>
-                  <p className="text-sm text-[#49473B]">
-                    Sign in to access your verified vendor dashboard.
-                  </p>
-                </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#214B38] bg-[#E3FF78] text-[#214B38]">
-                  <Building2 className="h-5 w-5" />
-                </span>
-              </div>
-
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-bold text-[#214B38]">Kitchen / Business Email</span>
-                <input
-                  type="email"
-                  required
-                  value={partnerEmail}
-                  onChange={(e) => setPartnerEmail(e.target.value)}
-                  placeholder="annapurna.mess@campus.edu"
-                  className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#214B38]">Partner Password</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setForgotNotice(
-                        'Use your approved business email (or click a verified kitchen below) with any 4+ character password to sign in.'
-                      )
-                    }
-                    className="text-xs font-bold text-[#3567D6] hover:underline"
-                  >
-                    Need login help?
-                  </button>
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={partnerPassword}
-                  onChange={(e) => setPartnerPassword(e.target.value)}
-                  placeholder="Enter your partner password"
-                  autoComplete="current-password"
-                  className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
-                />
-              </label>
-
-              {approvedVendors.length > 0 && (
-                <div className="flex flex-col gap-1.5 rounded-[12px] border border-[#214B38]/30 bg-[#FAF7EE] p-3">
-                  <span className="text-[11px] font-bold text-[#49473B] uppercase">
-                    Approved Kitchens Ready to Sign In:
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {approvedVendors.map((v) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => {
-                          setPartnerEmail(v.email || 'kitchen@replate.in');
-                          setPartnerPassword('replate123');
-                        }}
-                        className="rounded-full border border-[#214B38] bg-white px-3 py-1 text-xs font-bold text-[#214B38] hover:bg-[#E3FF78]"
-                      >
-                        {v.partnerName}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="mt-1 w-full rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-3 text-sm font-extrabold text-[#214B38] transition-transform hover:-translate-y-0.5"
-              >
-                Log In to Partner Portal
-              </button>
-            </form>
-          ) : authTab === 'login' ? (
+          {authTab === 'login' ? (
             <form onSubmit={handleLoginSubmit} className="flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-2xl font-extrabold text-[#214B38]">
                   Welcome back
                 </h2>
-                <p className="text-sm text-[#49473B]">
-                  Sign in to claim surplus meals near campus.
-                </p>
+                <p className="text-sm text-[#49473B]">Sign in to continue to RePlate.</p>
               </div>
 
               <label className="flex flex-col gap-1">
@@ -744,7 +610,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                   required
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="ananya.sharma@campus.edu"
+                  placeholder="you@example.com"
                   className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
                 />
               </label>
@@ -756,7 +622,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                     type="button"
                     onClick={() =>
                       setForgotNotice(
-                        'Enter your campus email and any password to jump right into your customer dashboard.'
+                        'Enter your email address and password (4+ characters) to sign in.'
                       )
                     }
                     className="text-xs font-bold text-[#3567D6] hover:underline"
@@ -779,18 +645,16 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                 type="submit"
                 className="mt-1 w-full rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-3 text-sm font-bold text-[#214B38] transition-transform hover:-translate-y-0.5"
               >
-                Log In to RePlate
+                Log In
               </button>
             </form>
           ) : (
             <form onSubmit={handleRegisterSubmit} className="flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-2xl font-extrabold text-[#214B38]">
-                  Join RePlate
+                  Create your account
                 </h2>
-                <p className="text-sm text-[#49473B]">
-                  Create your student or customer account in 30 seconds.
-                </p>
+                <p className="text-sm text-[#49473B]">Get started in 30 seconds.</p>
               </div>
 
               <label className="flex flex-col gap-1">
@@ -800,7 +664,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                   required
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  placeholder="Ananya Sharma"
+                  placeholder="Your full name"
                   className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
                 />
               </label>
@@ -812,7 +676,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                   required
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="ananya.sharma@campus.edu"
+                  placeholder="you@example.com"
                   className="w-full rounded-[12px] border-2 border-[#214B38] bg-white px-4 py-2.5 text-sm text-[#214B38] placeholder:text-[#49473B]/70 focus:border-[#3567D6] focus:outline-none"
                 />
               </label>
@@ -834,40 +698,10 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({
                 type="submit"
                 className="mt-1 w-full rounded-full border-2 border-[#214B38] bg-[#E3FF78] px-6 py-3 text-sm font-bold text-[#214B38] transition-transform hover:-translate-y-0.5"
               >
-                Create Student Account
+                Create Account
               </button>
             </form>
           )}
-
-          <div className="border-t border-[#CBC6B7] pt-3 text-center">
-            {accountMode === 'partner' ? (
-              <p className="text-sm text-[#49473B]">
-                New restaurant, bakery, or mess?{' '}
-                <button
-                  type="button"
-                  onClick={() => (onOpenVendorContact ? onOpenVendorContact() : onOpenVendorModal())}
-                  className="font-bold text-[#3567D6] hover:underline"
-                >
-                  Apply via Vendor Contact →
-                </button>
-              </p>
-            ) : (
-              <p className="text-sm text-[#49473B]">
-                Are you a restaurant, bakery, or mess?{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAccountMode('partner');
-                    setAuthError('');
-                    setForgotNotice('');
-                  }}
-                  className="font-bold text-[#3567D6] hover:underline"
-                >
-                  Partner Log In →
-                </button>
-              </p>
-            )}
-          </div>
         </section>
       </main>
     </div>

@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { X, Search, MapPin, Clock, Check, ArrowUpRight, Trash2 } from 'lucide-react';
-import { Reservation, SurplusMeal, VendorType } from '../data/surplusMeals';
+import { CurrencyCode, formatMoney, Reservation, SurplusMeal, VendorType } from '../data/surplusMeals';
 
 interface SurplusExplorerModalProps {
   isOpen: boolean;
+  currency?: CurrencyCode;
   onClose: () => void;
   meals: SurplusMeal[];
   reservations: Reservation[];
@@ -23,6 +24,7 @@ const VENDOR_FILTERS: Array<'All' | VendorType> = [
 
 export const SurplusExplorerModal: React.FC<SurplusExplorerModalProps> = ({
   isOpen,
+  currency = 'PKR',
   onClose,
   meals,
   reservations,
@@ -306,10 +308,10 @@ export const SurplusExplorerModal: React.FC<SurplusExplorerModalProps> = ({
                           <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#101420]/10 pt-4">
                             <div className="flex items-baseline gap-2">
                               <span className="font-mono text-xl font-bold text-[#101420] tabular-nums">
-                                ₹{meal.replatePrice}
+                                {formatMoney(meal.replatePrice, currency, { showFreeLabel: true })}
                               </span>
                               <span className="font-mono text-xs text-[#101420]/45 line-through tabular-nums">
-                                ₹{meal.originalPrice}
+                                {formatMoney(meal.originalPrice, currency)}
                               </span>
                             </div>
 
@@ -418,7 +420,7 @@ export const SurplusExplorerModal: React.FC<SurplusExplorerModalProps> = ({
                       <div className="text-right">
                         <p className="text-xs text-[#101420]/60">Pay at pickup</p>
                         <p className="font-mono text-lg font-bold text-[#101420] tabular-nums">
-                          ₹{res.totalPrice}
+                          {formatMoney(res.totalPrice, currency, { showFreeLabel: true })}
                         </p>
                       </div>
                       <button
