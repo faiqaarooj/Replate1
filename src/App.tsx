@@ -614,7 +614,7 @@ export default function App() {
             setActivePage('dashboard');
             window.scrollTo({ top: 0, behavior: 'instant' });
           }}
-          onOpenVendorModal={openPartnerPortal}
+          onOpenVendorModal={openVendorContact}
           onToggleFavorite={handleToggleFavorite}
           onReserveMeal={handleReserveMeal}
           onCancelReservation={handleCancelReservation}
@@ -1293,7 +1293,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onOpenVendorModal()}
+                  onClick={() => onOpenVendorContact()}
                   className="mt-8 inline-flex h-11 w-full items-center justify-between rounded-full bg-[#2454EE] px-5 text-xs font-bold text-white transition-colors hover:bg-[#183EC2] focus-visible:outline-2 focus-visible:outline-[#101420]"
                 >
                   <span>List surplus food</span>
@@ -1399,7 +1399,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenVendorModal()}
+                    onClick={() => onOpenVendorContact()}
                     className="inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-full border border-white/65 bg-white/10 px-6 text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
                   >
                     Open Partner Portal
@@ -1426,7 +1426,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => onOpenVendorModal()}
+                      onClick={() => onOpenVendorContact()}
                       className="w-full rounded-full bg-[#D9FF54] py-2.5 text-[11px] font-extrabold tracking-wide text-[#101420] uppercase transition-transform hover:scale-[1.02]"
                     >
                       OPEN PARTNER PORTAL
@@ -1612,7 +1612,7 @@ const LandingPageView: React.FC<LandingPageViewProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => onOpenVendorModal()}
+                          onClick={() => onOpenVendorContact()}
                           className="flex w-full items-center justify-between rounded-2xl bg-[#C6ACFF] px-4 py-4 text-left transition-transform hover:scale-[1.02]"
                         >
                           <div>
