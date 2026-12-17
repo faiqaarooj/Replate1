@@ -1,0 +1,6 @@
+{
+  "name": "RePlate",
+  "description": "Good food, second chance. Connecting food lovers and students with surplus meals at 50–70% off from nearby restaurants, cafes, bakeries, and hostel messes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

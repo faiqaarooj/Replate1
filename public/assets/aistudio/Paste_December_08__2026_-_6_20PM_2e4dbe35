@@ -1,0 +1,930 @@
+<!-- Explore All Surplus Food (Pre-Login) -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Explore All Surplus Food</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Public Pre-Login Header -->
+    <header class="sticky top-0 z-30 bg-electric-blue text-light-on-secondary border-b-2 border-forest-green">
+      <div class="max-w-6xl mx-auto px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../replate-landing/RePlateLanding.html" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-light-on-secondary tracking-tight">replate</span>
+            <span class="rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-sm uppercase">OPEN</span>
+          </a>
+          <nav aria-label="Public navigation" class="flex items-center gap-gutter-md">
+            <a href="../replate-landing/RePlateLanding.html" class="font-label text-label-md text-light-on-secondary hover:underline">Home</a>
+            <a href="#catalog" aria-current="page" class="rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Explore Food</a>
+            <a href="../vendor-auth/VendorAuth.html" class="font-label text-label-md text-light-on-secondary hover:underline">For food partners ↗</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-surface-white text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+            Log in
+          </a>
+          <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+            Sign up free
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="catalog" class="flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Hero / Title Banner -->
+      <section aria-labelledby="explore-heading" class="grid grid-cols-12 gap-gutter-lg items-end">
+        <div class="col-span-8 flex flex-col gap-gutter-sm">
+          <div>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+              <span>NO LOGIN NEEDED TO BROWSE</span>
+            </span>
+          </div>
+          <h1 id="explore-heading" class="font-display text-display-xl text-forest-green uppercase text-balance">
+            EXPLORE ALL SURPLUS FOOD.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            Browse every live meal across campus messes, bakeries, cafés, and restaurants before signing in. Claim your plate when you&#39;re ready.
+          </p>
+        </div>
+
+        <!-- Live Count Callout Card -->
+        <div class="col-span-4 rounded-lg bg-lime-green border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-forest-green uppercase">LIVE TONIGHT • KORAMANGALA</span>
+          <p class="font-display text-display-lg text-forest-green tabular-nums">9 MEALS</p>
+          <p class="font-body text-body-md text-forest-green">41 portions left • 50–70% off menu price</p>
+        </div>
+      </section>
+
+      <!-- Search, Area & Category Filter Bar -->
+      <section aria-label="Filter surplus food" class="rounded-lg bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <!-- Campus / Area Dropdown -->
+          <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface border-2 border-forest-green px-gutter-md py-gutter-sm shrink-0">
+            <span class="material-symbols-outlined text-light-on-secondary-container text-headline-md" aria-hidden="true">location_on</span>
+            <select id="area-filter" aria-label="Filter by campus or area" class="bg-transparent border-none p-0 pr-gutter-lg font-label text-label-lg text-forest-green focus:ring-0">
+              <option value="all">All Areas (Koramangala &amp; Campus)</option>
+              <option value="campus">Christ University &amp; Hostels</option>
+              <option value="koramangala">Koramangala 4th–7th Block</option>
+              <option value="indiranagar">Indiranagar &amp; Domlur</option>
+            </select>
+          </div>
+
+          <!-- Search Input -->
+          <label class="relative flex items-center flex-1">
+            <span class="sr-only">Search all surplus meals</span>
+            <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-forest-green text-headline-md">search</span>
+            <input id="food-search" type="search" placeholder="Search thali, croissants, biryani, poke bowl, mess..." class="w-full rounded-full bg-light-surface border-2 border-forest-green pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-forest-green placeholder:text-light-on-surface-variant focus:border-electric-blue focus:ring-0">
+          </label>
+
+          <!-- Sort Select -->
+          <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface border-2 border-forest-green px-gutter-md py-gutter-sm shrink-0">
+            <span class="material-symbols-outlined text-forest-green text-title-md" aria-hidden="true">swap_vert</span>
+            <select id="sort-select" aria-label="Sort meals" class="bg-transparent border-none p-0 pr-gutter-lg font-label text-label-md text-forest-green focus:ring-0">
+              <option value="nearest">Nearest First</option>
+              <option value="price-low">Lowest Price</option>
+              <option value="discount">Biggest Discount</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Category Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-cream-border">
+          <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Food categories">
+            <button type="button" data-category="all" class="cat-chip rounded-full bg-forest-green text-light-on-primary border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">All Meals (9)</button>
+            <button type="button" data-category="mess" class="cat-chip rounded-full bg-light-surface text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md hover:bg-lime-tint">Hostel Mess</button>
+            <button type="button" data-category="bakery" class="cat-chip rounded-full bg-light-surface text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md hover:bg-lime-tint">Bakery</button>
+            <button type="button" data-category="restaurants" class="cat-chip rounded-full bg-light-surface text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md hover:bg-lime-tint">Restaurants</button>
+            <button type="button" data-category="cafe" class="cat-chip rounded-full bg-light-surface text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md hover:bg-lime-tint">Café &amp; Snacks</button>
+            <button type="button" data-category="desserts" class="cat-chip rounded-full bg-light-surface text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md hover:bg-lime-tint">Desserts</button>
+          </div>
+          <span id="results-count" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Showing 9 of 9 surplus meals</span>
+        </div>
+      </section>
+
+      <!-- Full Surplus Food Grid -->
+      <section aria-label="All available surplus meals">
+        <div id="food-grid" class="grid grid-cols-3 gap-gutter-lg items-stretch">
+
+          <!-- Card 1 -->
+          <article data-category="mess" data-area="campus" data-price="65" data-distance="0.3" data-discount="65" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgFxBKys7DZjj2pBV3_ey26zRyR2uBA9Mrek2ZZjWvSM28amQD2FLeguY1qLWdT9sZt8Vk1QpESf4GMRGdUvqn6TlMN2ednR7T7xqOoTtbu7gCA28p_Irqx1JwuHw4R_6iJbUQi__NPUTOz_dsPuEAqT5IlHNDVv1pdnJVTPmwgADFiXjKs7gqw1PRRZObXrQVEvD1G38bCSQn4Lg5-pg-BnhE_YP7akEA-F11rc5BRjYABIw" alt="Homestyle Dal and Roti Thali" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-65% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.3 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">HOSTEL MESS • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Homestyle Dal &amp; Roti Thali</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Annapurna Mess • Hostel 4</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 9:30 PM • 6 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹65</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹185</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 2 -->
+          <article data-category="bakery" data-area="koramangala" data-price="120" data-distance="0.6" data-discount="60" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCA4phxbmQHXJ6EbLqyvejBMu0gEWhawmShZDcFI4HPwUFy_1rOjFaINb51SlPXpyR_VyLQIreEwS5SxVg-hcTCHbXo-SX8h4x5Y1HMNI46Su5M1WKxmQ_04k6bqKd3nFpxED5fG_-haW7Gqiq_6L4Cyb8I4sUi8zvNSUSXU0x9jkF6C-L2bm_M8RBTz6LhGmd2zo8BAwCAgxadcdHQSfrHvKhfwqdCxuXuxQQ0upJXwVkLX5jeEE8xRtU" alt="French Butter Croissants (3)" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-60% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.6 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">BAKERY • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">French Butter Croissants (3)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Crumb &amp; Crust Bakehouse</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 8:45 PM • 4 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹120</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹300</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 3 -->
+          <article data-category="restaurants" data-area="koramangala" data-price="95" data-distance="0.8" data-discount="63" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDankJVsxjrYNG2ktLTMpzrCxiudrae_lIFV7X6g2ZxoHpBJr9KKJTGLcYD1fUBsbxjg2o4eCBcJzBH34hIC3V9BOIxosSTtBdU7kMO_Xva97AX9x10bB5clHn4whB0kMHaJEg51yVRRR78ocEgWrhSiao6rVF1aJsZl_66kkgwLuwt2WYlVU7boOT7CVH-b6hCi3c3ypLRVu-zM8zIAj51i7DE6gyJy0APBSyIWmd9xsxNDzsbcg" alt="Hyderabadi Veg Dum Biryani" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-63% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.8 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">RESTAURANT • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Hyderabadi Veg Dum Biryani</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Spice Route Kitchen</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 10:00 PM • 5 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹95</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹260</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 4 -->
+          <article data-category="restaurants" data-area="indiranagar" data-price="140" data-distance="1.1" data-discount="63" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCM-SABYXkHa5mzfJ5aVlbkhb5TJw2upwkoDZKPZhbd0BLUoZyDIcxAksD72-pza6VJs3BIl11xBmYfOVgOTyVXrKGNrLO5eF0kOP2RudR1j65s4UIoN4T5BD_4oeaUBZg8IbZE4VfB9g3fWKLF2kJp3QlxLK81XKSo8m82undwIuVRhJr9hJfCQyA1J5vYuZ9yw3XecznueDZjauMoX8mtU0sBL7ieGe4nj3153fgUbDggMCqO_v3aJQ" alt="Avocado and Tofu Poke Bowl" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-63% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">1.1 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">RESTAURANT • VEGAN</span>
+                <h2 class="font-headline text-title-md text-forest-green">Avocado &amp; Tofu Poke Bowl</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">GreenBowl Studio</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 9:15 PM • 3 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹140</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹380</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 5 -->
+          <article data-category="cafe" data-area="campus" data-price="30" data-distance="0.2" data-discount="70" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtos9l11b6WgUKHSWyj1n5XUNc0OrZPE2hQpGiCCkvuwMJNfbkAIDB_4BkTV78kUXXJyiRqvqQmwKkoIQC39BCFlwlLtCZVe4DgACQCv6LscsMMqyjsivP4EkpST9qiFbRxSOP019visWKx3veyRl-PCh-cQznyHYlU9b7yc3OjPDXNnZOUiuCqWHbgjBFpmvuMIo9QHI8N7VmXXjAGZjoY5iuddEyiF5O-6G2xXeTcJ62pMPF9Qv_jsYe" alt="Samosa and Kulhad Chai Combo" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-70% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.2 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">CAFÉ &amp; SNACKS • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Samosa &amp; Kulhad Chai Combo</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Campus Chai Adda</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 8:30 PM • 9 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹30</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹100</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 6 -->
+          <article data-category="desserts" data-area="koramangala" data-price="110" data-distance="0.9" data-discount="61" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnGj1cuoXST6A9hVjA6oy2hR4LiBjlgLKoaPu_uptHQ-R-enx-ZtGkN25kjNYZwrYLr-HDKAEwCLIoxsqTM7pkUKpvo8fHPeaq6u1IBWowLjIkzSZ-To0DofaYtfkvuP02qsmiwQMPzYT128wfrv3JcLf_peuTLKBTQQViMiw1lkbTKrw4ZxQ0AlJcTWig7dNbBKViAWVeQISJutACXr-Tl2GJTs6cslclYZ7_xO_64fuHjHZhS8M" alt="Dark Chocolate Fudge Brownies (4)" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-61% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.9 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">DESSERTS • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Dark Chocolate Fudge Brownies (4)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Cocoa Oven Bakery</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 9:45 PM • 2 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹110</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹280</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 7 -->
+          <article data-category="restaurants" data-area="indiranagar" data-price="105" data-distance="1.3" data-discount="64" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDankJVsxjrYNG2ktLTMpzrCxiudrae_lIFV7X6g2ZxoHpBJr9KKJTGLcYD1fUBsbxjg2o4eCBcJzBH34hIC3V9BOIxosSTtBdU7kMO_Xva97AX9x10bB5clHn4whB0kMHaJEg51yVRRR78ocEgWrhSiao6rVF1aJsZl_66kkgwLuwt2WYlVU7boOT7CVH-b6hCi3c3ypLRVu-zM8zIAj51i7DE6gyJy0APBSyIWmd9xsxNDzsbcg" alt="Paneer Tikka Rice Bowl" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-64% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">1.3 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">RESTAURANT • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Paneer Tikka Rice Bowl</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Nawab&#39;s Express</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 10:15 PM • 4 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹105</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹290</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 8 -->
+          <article data-category="mess" data-area="campus" data-price="55" data-distance="0.4" data-discount="66" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgFxBKys7DZjj2pBV3_ey26zRyR2uBA9Mrek2ZZjWvSM28amQD2FLeguY1qLWdT9sZt8Vk1QpESf4GMRGdUvqn6TlMN2ednR7T7xqOoTtbu7gCA28p_Irqx1JwuHw4R_6iJbUQi__NPUTOz_dsPuEAqT5IlHNDVv1pdnJVTPmwgADFiXjKs7gqw1PRRZObXrQVEvD1G38bCSQn4Lg5-pg-BnhE_YP7akEA-F11rc5BRjYABIw" alt="Evening Mess Combo (2 Sabzi and Rice)" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-66% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.4 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">HOSTEL MESS • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Evening Mess Combo (2 Sabzi + Rice)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">St. Xavier&#39;s Hostel Mess</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 9:00 PM • 8 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹55</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹160</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+          <!-- Card 9 -->
+          <article data-category="bakery" data-area="indiranagar" data-price="90" data-distance="1.4" data-discount="62" class="food-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="relative h-48 overflow-hidden border-b-2 border-forest-green">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCA4phxbmQHXJ6EbLqyvejBMu0gEWhawmShZDcFI4HPwUFy_1rOjFaINb51SlPXpyR_VyLQIreEwS5SxVg-hcTCHbXo-SX8h4x5Y1HMNI46Su5M1WKxmQ_04k6bqKd3nFpxED5fG_-haW7Gqiq_6L4Cyb8I4sUi8zvNSUSXU0x9jkF6C-L2bm_M8RBTz6LhGmd2zo8BAwCAgxadcdHQSfrHvKhfwqdCxuXuxQQ0upJXwVkLX5jeEE8xRtU" alt="Almond and Cinnamon Danishes (2)" class="w-full h-full object-cover">
+                <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-62% OFF</span>
+                <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">1.4 km</span>
+              </div>
+              <div class="p-gutter-md flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-sm text-light-on-secondary-container uppercase">BAKERY • VEG</span>
+                <h2 class="font-headline text-title-md text-forest-green">Almond &amp; Cinnamon Danishes (2)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Maison Flour Bakery</p>
+                <div class="flex items-center gap-gutter-xs pt-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">schedule</span>
+                  <span>Pickup by 8:40 PM • 3 left</span>
+                </div>
+              </div>
+            </div>
+            <div class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-cream-border flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹90</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹240</span>
+              </div>
+              <a href="../food-details/FoodDetails.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5">
+                View Meal →
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Bottom Pre-Login Conversion Strip -->
+      <section class="rounded-lg bg-electric-blue text-light-on-secondary border-2 border-forest-green p-gutter-xl flex items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-lime-green uppercase">FOUND SOMETHING GOOD?</span>
+          <h2 class="font-display text-display-lg text-light-on-secondary uppercase">LOG IN TO CLAIM YOUR PLATE.</h2>
+          <p class="font-body text-body-md text-light-on-secondary max-w-prose">Create a free student or diner account in 30 seconds to reserve any meal and receive your 4-digit Pickup Code.</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-lg py-gutter-sm font-label text-label-lg">
+            Log in / Sign up ↗
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-forest-green text-light-on-primary border-t-2 border-forest-green mt-auto">
+      <div class="max-w-6xl mx-auto px-gutter-xl py-gutter-lg flex items-center justify-between">
+        <div>
+          <p class="font-display text-headline-md text-light-on-primary">RePlate</p>
+          <p class="font-body text-body-md text-light-on-primary">Good food. A better next chapter.</p>
+        </div>
+        <div class="flex items-center gap-gutter-lg font-label text-label-md text-light-on-primary">
+          <a href="../replate-landing/RePlateLanding.html">Landing</a>
+          <a href="../customer-auth/CustomerAuth.html">Student Login</a>
+          <a href="../vendor-auth/VendorAuth.html">Food Partners</a>
+          <span>© 2026 RePlate</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var activeCategory = 'all';
+      var searchInput = document.getElementById('food-search');
+      var areaSelect = document.getElementById('area-filter');
+      var sortSelect = document.getElementById('sort-select');
+      var grid = document.getElementById('food-grid');
+      var countEl = document.getElementById('results-count');
+      var chips = document.querySelectorAll('.cat-chip');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var area = areaSelect.value;
+        var cards = Array.prototype.slice.call(grid.querySelectorAll('.food-card'));
+        var visible = [];
+
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var cardArea = card.getAttribute('data-area');
+          var text = card.textContent.toLowerCase();
+          var matchCat = activeCategory === 'all' || cat === activeCategory;
+          var matchArea = area === 'all' || cardArea === area;
+          var matchSearch = !q || text.indexOf(q) !== -1;
+
+          if (matchCat && matchArea && matchSearch) {
+            card.classList.remove('hidden');
+            visible.push(card);
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        var sortBy = sortSelect.value;
+        visible.sort(function (a, b) {
+          if (sortBy === 'price-low') {
+            return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+          }
+          if (sortBy === 'discount') {
+            return Number(b.getAttribute('data-discount')) - Number(a.getAttribute('data-discount'));
+          }
+          return Number(a.getAttribute('data-distance')) - Number(b.getAttribute('data-distance'));
+        });
+
+        visible.forEach(function (card) {
+          grid.appendChild(card);
+        });
+
+        countEl.textContent = 'Showing ' + visible.length + ' of ' + cards.length + ' surplus meals';
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeCategory = chip.getAttribute('data-category');
+          chips.forEach(function (c) {
+            c.classList.remove('bg-forest-green', 'text-light-on-primary', 'border-2');
+            c.classList.add('bg-light-surface', 'text-forest-green', 'border');
+          });
+          chip.classList.remove('bg-light-surface', 'text-forest-green', 'border');
+          chip.classList.add('bg-forest-green', 'text-light-on-primary', 'border-2');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+      areaSelect.addEventListener('change', applyFilters);
+      sortSelect.addEventListener('change', applyFilters);
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Explore All Surplus Food (Pre-Login Mobile) -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Explore Food (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col replate-grid-paper pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Public Pre-Login Mobile Header -->
+    <header class="sticky top-0 z-30 bg-electric-blue text-light-on-secondary border-b-2 border-forest-green px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <a href="../replate-landing/RePlateLanding.html" class="flex items-center gap-gutter-xs">
+        <span class="font-display text-headline-md text-light-on-secondary tracking-tight">replate</span>
+        <span class="rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-sm">OPEN</span>
+      </a>
+      <div class="flex items-center gap-gutter-xs">
+        <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-gutter-xs font-label text-label-md">Log in</a>
+        <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-sm py-gutter-xs font-label text-label-md">Sign up</a>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Editorial Header -->
+      <section class="flex flex-col gap-gutter-xs">
+        <div>
+          <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-sm text-electric-blue uppercase">NO LOGIN NEEDED TO BROWSE</span>
+        </div>
+        <h1 class="font-display text-display-xl-mobile text-forest-green uppercase">ALL SURPLUS FOOD.</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty">Browse every live meal nearby before logging in. Sign in only when you claim.</p>
+      </section>
+
+      <!-- Search & Category Filters -->
+      <section class="flex flex-col gap-gutter-sm">
+        <label class="relative flex items-center">
+          <span class="sr-only">Search surplus meals</span>
+          <span aria-hidden="true" class="material-symbols-outlined absolute left-3.5 text-forest-green text-headline-md">search</span>
+          <input id="mobile-search" type="search" placeholder="Search thali, croissants, chai..." class="w-full rounded-full bg-surface-white border-2 border-forest-green pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-forest-green placeholder:text-light-on-surface-variant focus:border-electric-blue focus:ring-0">
+        </label>
+
+        <div class="flex items-center gap-gutter-xs overflow-x-auto pb-1">
+          <button type="button" data-category="all" class="m-chip shrink-0 rounded-full bg-forest-green text-light-on-primary border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">All (9)</button>
+          <button type="button" data-category="mess" class="m-chip shrink-0 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Mess</button>
+          <button type="button" data-category="bakery" class="m-chip shrink-0 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Bakery</button>
+          <button type="button" data-category="restaurants" class="m-chip shrink-0 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Restaurants</button>
+          <button type="button" data-category="cafe" class="m-chip shrink-0 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Café</button>
+          <button type="button" data-category="desserts" class="m-chip shrink-0 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Desserts</button>
+        </div>
+      </section>
+
+      <!-- Full Surplus Food List -->
+      <section aria-label="Available surplus meals" class="flex flex-col gap-gutter-md" id="mobile-food-list">
+
+        <article data-category="mess" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgFxBKys7DZjj2pBV3_ey26zRyR2uBA9Mrek2ZZjWvSM28amQD2FLeguY1qLWdT9sZt8Vk1QpESf4GMRGdUvqn6TlMN2ednR7T7xqOoTtbu7gCA28p_Irqx1JwuHw4R_6iJbUQi__NPUTOz_dsPuEAqT5IlHNDVv1pdnJVTPmwgADFiXjKs7gqw1PRRZObXrQVEvD1G38bCSQn4Lg5-pg-BnhE_YP7akEA-F11rc5BRjYABIw" alt="Homestyle Dal and Roti Thali" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-65% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.3 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">Homestyle Dal &amp; Roti Thali</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Annapurna Mess • Pickup by 9:30 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹65</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹185</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+        <article data-category="bakery" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCA4phxbmQHXJ6EbLqyvejBMu0gEWhawmShZDcFI4HPwUFy_1rOjFaINb51SlPXpyR_VyLQIreEwS5SxVg-hcTCHbXo-SX8h4x5Y1HMNI46Su5M1WKxmQ_04k6bqKd3nFpxED5fG_-haW7Gqiq_6L4Cyb8I4sUi8zvNSUSXU0x9jkF6C-L2bm_M8RBTz6LhGmd2zo8BAwCAgxadcdHQSfrHvKhfwqdCxuXuxQQ0upJXwVkLX5jeEE8xRtU" alt="French Butter Croissants (3)" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-60% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.6 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">French Butter Croissants (3)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Crumb &amp; Crust • Pickup by 8:45 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹120</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹300</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+        <article data-category="restaurants" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUt-aWNENPHKmnJcBRmdpvVS62kSeES5Fpdgr7p24fDHFhFuHo7I_4IxPHq7EXC9Dt-Co4lAhLSX_SQD_A7iXx89dSzLy0ZAXnMhjm7VBNBBNmbrgExeuU2ZTpZaDrV-1g0iScsM5PFrd7w58TeQRw6_JCgOo3A-MJkMzF6iuSRDumm6FOBBSAaHx7bhg43jBKoJ_Msc1ICIY845SttYvLkpQgFKLimuF_0TT6s5bhyvGh6P_W4w" alt="Hyderabadi Veg Dum Biryani" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-63% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.8 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">Hyderabadi Veg Dum Biryani</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Spice Route • Pickup by 10:00 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹95</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹260</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+        <article data-category="restaurants" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCM-SABYXkHa5mzfJ5aVlbkhb5TJw2upwkoDZKPZhbd0BLUoZyDIcxAksD72-pza6VJs3BIl11xBmYfOVgOTyVXrKGNrLO5eF0kOP2RudR1j65s4UIoN4T5BD_4oeaUBZg8IbZE4VfB9g3fWKLF2kJp3QlxLK81XKSo8m82undwIuVRhJr9hJfCQyA1J5vYuZ9yw3XecznueDZjauMoX8mtU0sBL7ieGe4nj3153fgUbDggMCqO_v3aJQ" alt="Avocado and Tofu Poke Bowl" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-63% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">1.1 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">Avocado &amp; Tofu Poke Bowl</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">GreenBowl Studio • Pickup by 9:15 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹140</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹380</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+        <article data-category="cafe" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtos9l11b6WgUKHSWyj1n5XUNc0OrZPE2hQpGiCCkvuwMJNfbkAIDB_4BkTV78kUXXJyiRqvqQmwKkoIQC39BCFlwlLtCZVe4DgACQCv6LscsMMqyjsivP4EkpST9qiFbRxSOP019visWKx3veyRl-PCh-cQznyHYlU9b7yc3OjPDXNnZOUiuCqWHbgjBFpmvuMIo9QHI8N7VmXXjAGZjoY5iuddEyiF5O-6G2xXeTcJ62pMPF9Qv_jsYe" alt="Samosa and Kulhad Chai Combo" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-70% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.2 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">Samosa &amp; Kulhad Chai Combo</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Campus Chai Adda • Pickup by 8:30 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹30</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹100</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+        <article data-category="desserts" class="m-card rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+          <div class="relative h-44 overflow-hidden border-b-2 border-forest-green">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDnGj1cuoXST6A9hVjA6oy2hR4LiBjlgLKoaPu_uptHQ-R-enx-ZtGkN25kjNYZwrYLr-HDKAEwCLIoxsqTM7pkUKpvo8fHPeaq6u1IBWowLjIkzSZ-To0DofaYtfkvuP02qsmiwQMPzYT128wfrv3JcLf_peuTLKBTQQViMiw1lkbTKrw4ZxQ0AlJcTWig7dNbBKViAWVeQISJutACXr-Tl2GJTs6cslclYZ7_xO_64fuHjHZhS8M" alt="Dark Chocolate Fudge Brownies (4)" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">-61% OFF</span>
+            <span class="absolute top-3 right-3 rounded-full bg-surface-white text-forest-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-sm tabular-nums">0.9 km</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-title-md text-forest-green">Dark Chocolate Fudge Brownies (4)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Cocoa Oven • Pickup by 9:45 PM</p>
+            <div class="flex items-center justify-between pt-gutter-sm border-t border-cream-border">
+              <div class="flex items-baseline gap-gutter-xs tabular-nums">
+                <span class="font-headline text-headline-md text-forest-green">₹110</span>
+                <span class="font-body text-body-md text-light-on-surface-variant line-through">₹280</span>
+              </div>
+              <a href="../food-details-mobile/FoodDetailsMobile.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">View →</a>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Pre-Login CTA Dock -->
+    <div class="fixed bottom-0 inset-x-0 z-30 bg-electric-blue text-light-on-secondary border-t-2 border-forest-green px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col">
+        <span class="font-label text-label-sm text-lime-green uppercase">READY TO CLAIM?</span>
+        <span class="font-body text-body-md text-light-on-secondary">Log in to reserve &amp; get Pickup Code</span>
+      </div>
+      <a href="../customer-auth/CustomerAuth.html" class="rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md shrink-0">Log in ↗</a>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var activeCat = 'all';
+      var search = document.getElementById('mobile-search');
+      var cards = document.querySelectorAll('.m-card');
+      var chips = document.querySelectorAll('.m-chip');
+
+      function filterMobile() {
+        var q = (search.value || '').trim().toLowerCase();
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var matchCat = activeCat === 'all' || cat === activeCat;
+          var matchSearch = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+          card.classList.toggle('hidden', !(matchCat && matchSearch));
+        });
+      }
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeCat = chip.getAttribute('data-category');
+          chips.forEach(function (c) {
+            c.classList.remove('bg-forest-green', 'text-light-on-primary', 'border-2');
+            c.classList.add('bg-surface-white', 'text-forest-green', 'border');
+          });
+          chip.classList.remove('bg-surface-white', 'text-forest-green', 'border');
+          chip.classList.add('bg-forest-green', 'text-light-on-primary', 'border-2');
+          filterMobile();
+        });
+      });
+
+      search.addEventListener('input', filterMobile);
+    })();
+  </script>
+
+
+</body></html>

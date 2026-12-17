@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F6F6F3;
+  --color-cobalt: #2454EE;
+  --color-cobalt-dark: #183EC2;
+  --color-lime: #D9FF54;
+  --color-pink: #FF9EC7;
+  --color-lavender: #C7A4FF;
+  --color-navy: #0F214A;
+  --color-ink: #101420;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.bg-grid-light {
+  background-color: #F6F6F3;
+  background-image:
+    linear-gradient(to right, rgba(16, 20, 32, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 20, 32, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-grid-lime {
+  background-color: #D9FF54;
+  background-image:
+    linear-gradient(to right, rgba(16, 20, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 20, 32, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-grid-cobalt {
+  background-color: #2454EE;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.bg-explore-grid {
+  background-color: #F4EFDF;
+  background-image:
+    linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.font-archivo {
+  font-family: "Archivo Black", "Plus Jakarta Sans", sans-serif;
+}
+
+.mask-scallop-top {
+  -webkit-mask-image:
+    radial-gradient(circle at 42px 42px, #000 41.5px, transparent 42.5px),
+    linear-gradient(#000, #000);
+  -webkit-mask-size: 84px 42px, 100% calc(100% - 41px);
+  -webkit-mask-position: 0 0, 0 41px;
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-image:
+    radial-gradient(circle at 42px 42px, #000 41.5px, transparent 42.5px),
+    linear-gradient(#000, #000);
+  mask-size: 84px 42px, 100% calc(100% - 41px);
+  mask-position: 0 0, 0 41px;
+  mask-repeat: repeat-x, no-repeat;
+}
+
+.mask-blend-left {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 22%, black 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 22%, black 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

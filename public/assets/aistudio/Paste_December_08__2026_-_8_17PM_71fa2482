@@ -1,0 +1,2173 @@
+<!-- Vendor Overview Dashboard -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Vendor Overview Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Vendor Left Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#vendor-overview" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-electric-blue border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-light-on-secondary">PARTNER</span>
+          </a>
+        </div>
+
+        <nav aria-label="Vendor primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#vendor-overview" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#create-listing" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add_circle</span>
+            <span>Create Listing</span>
+          </a>
+          <a href="#manage-listings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+            <span>Manage Listings</span>
+          </a>
+          <a href="#reservations" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+              <span>Reservations</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">9</span>
+          </a>
+          <a href="#verify-pickup" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+            <span>Verify Pickup</span>
+          </a>
+          <a href="#donations" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volunteer_activism</span>
+            <span>Free Donations</span>
+          </a>
+          <a href="#history" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+            <span>Listing History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span>Partner Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-gutter-md">
+        <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-on-secondary-container uppercase">Partner Status</span>
+            <span class="inline-flex items-center rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">Verified</span>
+          </div>
+          <p class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</p>
+          <p class="font-body text-body-md text-light-on-surface-variant">Campus Dining Partner</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Vendor Content -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">VENDOR PORTAL</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">SURPLUS TO SOLD.</h1>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <a href="#verify-pickup" class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-white text-forest-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg hover:bg-light-surface">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">pin</span>
+            <span>Verify Code</span>
+          </a>
+          <a href="#create-listing" class="inline-flex items-center gap-gutter-xs rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-lg py-gutter-sm font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span>Create Food Listing</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <!-- KPI Summary Row -->
+        <section aria-label="Today&#39;s vendor metrics" class="grid grid-cols-3 gap-gutter-lg">
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Revenue Recovered Today</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">₹2,860</p>
+            <span class="inline-flex items-center self-start rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">+18% vs yesterday</span>
+          </article>
+
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Surplus Portions Sold</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">44</p>
+            <span class="font-body text-body-md text-light-on-surface-variant tabular-nums">Across 3 active evening batches</span>
+          </article>
+
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Pending Customer Pickups</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">9</p>
+            <span class="inline-flex items-center self-start rounded-full bg-blue-tint border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-light-on-secondary-container tabular-nums">Next expiry in 12 mins</span>
+          </article>
+        </section>
+
+        <!-- Final 15-Minute Free Food / Donation Banner -->
+        <section aria-label="Final 15-minute expiry alert" class="rounded-lg bg-playful-pink border-2 border-forest-green p-gutter-lg flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-full bg-surface-white border-2 border-forest-green flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-lg text-forest-green" aria-hidden="true">volunteer_activism</span>
+            </div>
+            <div>
+              <h2 class="font-headline text-headline-md text-light-on-primary-container">Final 15 Minutes: Samosa &amp; Chai Batch (4 left)</h2>
+              <p class="font-body text-body-md text-light-on-primary-container">Expires at 8:30 PM. Mark remaining portions as Free Food so nearby students can rescue them before closing.</p>
+            </div>
+          </div>
+          <button type="button" class="rounded-full bg-forest-green text-light-on-primary border-2 border-forest-green px-gutter-lg py-gutter-sm font-label text-label-lg shrink-0">
+            Mark Free Now
+          </button>
+        </section>
+
+        <!-- Active Inventory + Quick Pickup Queue -->
+        <div class="grid grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Active Listings Table -->
+          <section aria-labelledby="active-listings-title" class="col-span-8 rounded-md bg-surface-white border-2 border-forest-green overflow-hidden">
+            <header class="p-gutter-md border-b-2 border-forest-green flex items-center justify-between bg-light-surface-container-low">
+              <h2 id="active-listings-title" class="font-headline text-headline-md text-forest-green">Active Food Listings</h2>
+              <a href="#manage-listings" class="font-label text-label-md text-electric-blue">Manage All →</a>
+            </header>
+            <div class="divide-y divide-cream-border">
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv1prmt0JxUkU5bsczMfRu1qafsf-kZQU7qes7FWzd9rU-IylmisdANVfABoRaBj7BjjYeLm7dvJORJ1v2HaFRa0IpEZpvtzG60FGHJlZzMmW4a7wX2GAFomp49rF-oZfO6uMvfb_bIRRa82IEDkEeCE4ARWfj0oBUV-5_n7r51Jy44NuJy4sy6gx8Rno3Z_XZ1usgugKKvTP995M3eqQWJ28H5Z-j3oqaU4tLWFCvog81wMA" alt="Homestyle Dal and Roti Thali" class="w-14 h-14 rounded-sm object-cover border border-forest-green">
+                  <div>
+                    <h3 class="font-headline text-title-md text-forest-green">Homestyle Dal &amp; Roti Thali</h3>
+                    <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹65 (was ₹185) • Pickup by 9:30 PM</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">5 left</span>
+                  <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-sm py-1 font-label text-label-md text-forest-green hover:bg-light-surface">Edit</button>
+                </div>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBYlcIR_C0fTJq66B4096MVg34Hs5xLBF_lG6imj3SelZWNXuOcdDKLd-7AElJBjDOyCZvvLFO5Yp9I_lWnNe-0K0SZY2inXy02D6nYrfjjer1TFHtIS-iagootFZ_4ZWhe-XXMspBjJyK6x2PlJvZA48IbWmOPs-iFYc4q-R-8HI7mXHNfBpUC6lsbJqU5VBEDeX0251htUt2CYU-fsQH6zK_cRqf4dNU7KKpgYEuidoWeaDMuJ7nTb4Us" alt="Samosa and Kulhad Chai" class="w-14 h-14 rounded-sm object-cover border border-forest-green">
+                  <div>
+                    <h3 class="font-headline text-title-md text-forest-green">Samosa &amp; Kulhad Chai Combo</h3>
+                    <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹30 (was ₹100) • Expires in 12 mins</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="rounded-full bg-coral border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-light-on-primary-container tabular-nums">4 left</span>
+                  <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-sm py-1 font-label text-label-md text-forest-green hover:bg-light-surface">Edit</button>
+                </div>
+              </div>
+
+              <div class="p-gutter-md flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-md">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCI95T-oQGFmWpIE9BwBki_qL_xpreqCFje1LHrf7OdSdaOz46U5xHtOKdU7hpNRCOjudGkf7GbNx67_Yl5TtSHJIcFnugqrgnaVfwttWscrg3Cw87EmjtdI0T-AmsXNDpllWQay_7xH1MscbQi1B3IfU6OZI0CgtVXiamw3H_uNRQ4VhOqmCLjTJT-dv7AOpDGtejU2x1w4QrFN4UsnDNEBv2MSk7PgvV1IvUik_YdjtL3gsidGQ" alt="Chicken Dum Biryani" class="w-14 h-14 rounded-sm object-cover border border-forest-green">
+                  <div>
+                    <h3 class="font-headline text-title-md text-forest-green">Evening Veg Pulao Bowl</h3>
+                    <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹80 (was ₹200) • Pickup by 10:00 PM</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-sm shrink-0">
+                  <span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">7 left</span>
+                  <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-sm py-1 font-label text-label-md text-forest-green hover:bg-light-surface">Edit</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pending Pickup Queue -->
+          <section aria-labelledby="pickup-queue-title" class="col-span-4 rounded-md bg-surface-white border-2 border-forest-green overflow-hidden">
+            <header class="p-gutter-md border-b-2 border-forest-green bg-light-surface-container-low">
+              <h2 id="pickup-queue-title" class="font-headline text-headline-md text-forest-green">Next Pickups</h2>
+            </header>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="rounded-sm bg-light-surface border border-forest-green p-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-lg text-forest-green">Ananya Sharma</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Thali x1 • ₹65</p>
+                </div>
+                <span class="rounded-sm bg-electric-blue text-light-on-secondary px-gutter-sm py-1 font-display text-title-md tabular-nums">4821</span>
+              </div>
+
+              <div class="rounded-sm bg-light-surface border border-forest-green p-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-lg text-forest-green">Rohan Kulkarni</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Chai Combo x2 • ₹60</p>
+                </div>
+                <span class="rounded-sm bg-electric-blue text-light-on-secondary px-gutter-sm py-1 font-display text-title-md tabular-nums">7194</span>
+              </div>
+
+              <div class="rounded-sm bg-light-surface border border-forest-green p-gutter-sm flex items-center justify-between">
+                <div>
+                  <p class="font-label text-label-lg text-forest-green">Meera Patel</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Pulao Bowl x1 • ₹80</p>
+                </div>
+                <span class="rounded-sm bg-electric-blue text-light-on-secondary px-gutter-sm py-1 font-display text-title-md tabular-nums">3052</span>
+              </div>
+
+              <a href="#verify-pickup" class="mt-gutter-xs w-full text-center rounded-full bg-forest-green text-light-on-primary py-gutter-sm font-label text-label-lg">
+                Open Code Verifier →
+              </a>
+            </div>
+          </section>
+
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- Create Food Listing -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Create Food Listing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Vendor Left Sidebar (Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#vendor-overview" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-electric-blue border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-light-on-secondary">PARTNER</span>
+          </a>
+        </div>
+
+        <nav aria-label="Vendor primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#vendor-overview" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#create-listing" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">add_circle</span>
+            <span>Create Listing</span>
+          </a>
+          <a href="#manage-listings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+            <span>Manage Listings</span>
+          </a>
+          <a href="#reservations" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+              <span>Reservations</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">9</span>
+          </a>
+          <a href="#verify-pickup" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+            <span>Verify Pickup</span>
+          </a>
+          <a href="#donations" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volunteer_activism</span>
+            <span>Free Donations</span>
+          </a>
+          <a href="#history" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+            <span>Listing History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span>Partner Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-secondary-container uppercase">Partner Status</span>
+          <span class="inline-flex items-center rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">Verified</span>
+        </div>
+        <p class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">Campus Dining Partner</p>
+      </div>
+    </aside>
+
+    <!-- Main Form Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">NEW SURPLUS BATCH</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">CREATE FOOD LISTING</h1>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-6xl w-full mx-auto grid grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Left Form -->
+        <form class="col-span-7 rounded-lg bg-surface-white border-2 border-forest-green p-gutter-xl flex flex-col gap-gutter-lg">
+
+          <!-- Photo Upload -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-forest-green">Food Photograph</span>
+            <div class="rounded-md border-2 border-dashed border-forest-green bg-light-surface p-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv1prmt0JxUkU5bsczMfRu1qafsf-kZQU7qes7FWzd9rU-IylmisdANVfABoRaBj7BjjYeLm7dvJORJ1v2HaFRa0IpEZpvtzG60FGHJlZzMmW4a7wX2GAFomp49rF-oZfO6uMvfb_bIRRa82IEDkEeCE4ARWfj0oBUV-5_n7r51Jy44NuJy4sy6gx8Rno3Z_XZ1usgugKKvTP995M3eqQWJ28H5Z-j3oqaU4tLWFCvog81wMA" alt="Uploaded meal preview" class="w-20 h-16 rounded-sm object-cover border border-forest-green shrink-0">
+                <div class="min-w-0">
+                  <p class="font-label text-label-lg text-forest-green truncate">homestyle_thali.jpg</p>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-balance">Real photos boost claims 2.4x</p>
+                </div>
+              </div>
+              <button type="button" class="shrink-0 rounded-full bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md text-forest-green">Change Photo</button>
+            </div>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-forest-green">Food Name</span>
+            <input type="text" value="Homestyle Dal &amp; Roti Thali" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green focus:border-electric-blue focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-forest-green">Description &amp; Contents</span>
+            <textarea rows="3" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green focus:border-electric-blue focus:ring-0">Yellow tadka dal, seasonal sabzi, steamed basmati rice, and 2 whole-wheat rotis packed fresh.</textarea>
+          </label>
+
+          <!-- Categories -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-forest-green">Category &amp; Dietary</span>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <button type="button" class="rounded-full bg-forest-green text-light-on-primary border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Desi Meals</button>
+              <button type="button" class="rounded-full bg-forest-green text-light-on-primary border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Vegetarian</button>
+              <button type="button" class="rounded-full bg-surface-white text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Bakery</button>
+              <button type="button" class="rounded-full bg-surface-white text-forest-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">Snacks</button>
+            </div>
+          </div>
+
+          <!-- Pricing & Quantity -->
+          <div class="grid grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-forest-green">Original Price (₹)</span>
+              <input type="number" value="185" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-forest-green">Discounted Price (₹)</span>
+              <input type="number" value="65" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-forest-green">Available Qty</span>
+              <input type="number" value="12" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md items-center">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-forest-green">Pickup Deadline</span>
+              <input type="time" value="21:30" class="w-full rounded-DEFAULT bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-sm font-body text-body-md text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+            </label>
+            <div class="rounded-md bg-lime-tint border border-forest-green p-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md text-forest-green">Auto-Discount</span>
+              <span class="rounded-sm bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">-65% OFF</span>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full rounded-full bg-lime-green text-forest-green border-2 border-forest-green py-gutter-md font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+            Publish Surplus Listing
+          </button>
+
+        </form>
+
+        <!-- Right Live Preview -->
+        <aside class="col-span-5 flex flex-col gap-gutter-md sticky top-24">
+          <span class="inline-flex items-center self-start rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-gutter-xs font-label text-label-md text-electric-blue uppercase">LIVE CUSTOMER PREVIEW</span>
+
+          <article class="rounded-md bg-surface-white border-2 border-forest-green overflow-hidden flex flex-col">
+            <div class="relative">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv1prmt0JxUkU5bsczMfRu1qafsf-kZQU7qes7FWzd9rU-IylmisdANVfABoRaBj7BjjYeLm7dvJORJ1v2HaFRa0IpEZpvtzG60FGHJlZzMmW4a7wX2GAFomp49rF-oZfO6uMvfb_bIRRa82IEDkEeCE4ARWfj0oBUV-5_n7r51Jy44NuJy4sy6gx8Rno3Z_XZ1usgugKKvTP995M3eqQWJ28H5Z-j3oqaU4tLWFCvog81wMA" alt="Preview" class="w-full h-52 object-cover border-b-2 border-forest-green">
+              <span class="absolute top-3 left-3 inline-flex items-center rounded-sm bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-gutter-xs -rotate-2 font-label text-label-md tabular-nums">-65% OFF</span>
+            </div>
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between">
+                <span class="rounded-full bg-light-primary-container text-light-on-primary-container border border-forest-green px-gutter-sm py-0.5 font-label text-label-md">Veg</span>
+                <span class="font-label text-label-md text-light-on-surface-variant">Hostel 4 Annapurna Mess</span>
+              </div>
+              <h2 class="font-headline text-title-md text-forest-green">Homestyle Dal &amp; Roti Thali</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Yellow tadka dal, seasonal sabzi, steamed basmati rice, and 2 whole-wheat rotis packed fresh.</p>
+              <div class="flex items-baseline justify-between border-t border-cream-border pt-gutter-sm">
+                <div class="flex items-baseline gap-gutter-sm tabular-nums">
+                  <span class="font-headline text-headline-md text-forest-green">₹65</span>
+                  <span class="font-body text-body-md text-light-on-surface-variant line-through">₹185</span>
+                </div>
+                <span class="font-label text-label-md text-electric-blue tabular-nums">12 left • By 9:30 PM</span>
+              </div>
+            </div>
+          </article>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- Pickup Code Verification -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Pickup Code Verification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Vendor Left Sidebar (Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#vendor-overview" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-electric-blue border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-light-on-secondary">PARTNER</span>
+          </a>
+        </div>
+
+        <nav aria-label="Vendor primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#vendor-overview" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#create-listing" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add_circle</span>
+            <span>Create Listing</span>
+          </a>
+          <a href="#manage-listings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+            <span>Manage Listings</span>
+          </a>
+          <a href="#reservations" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+              <span>Reservations</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">9</span>
+          </a>
+          <a href="#verify-pickup" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified_user</span>
+            <span>Verify Pickup</span>
+          </a>
+          <a href="#donations" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">volunteer_activism</span>
+            <span>Free Donations</span>
+          </a>
+          <a href="#history" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">history</span>
+            <span>Listing History</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span>Partner Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-light-on-secondary-container uppercase">Partner Status</span>
+          <span class="inline-flex items-center rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">Verified</span>
+        </div>
+        <p class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">Campus Dining Partner</p>
+      </div>
+    </aside>
+
+    <!-- Main Verification Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">COUNTER HANDOFF</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">PICKUP CODE VERIFICATION</h1>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-5xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <!-- 4-Digit PIN Verification Card -->
+        <section aria-labelledby="pin-verify-title" class="rounded-xl bg-surface-white border-2 border-forest-green p-gutter-xl grid grid-cols-12 gap-gutter-xl items-center">
+          <div class="col-span-7 flex flex-col gap-gutter-md">
+            <h2 id="pin-verify-title" class="font-headline text-headline-lg text-forest-green">Enter Customer&#39;s 4-Digit Code</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Ask the customer for their pickup PIN from their RePlate pass. Verification is rate-limited to 5 attempts per booking.</p>
+
+            <div class="flex items-center gap-gutter-sm">
+              <input type="text" maxlength="1" value="4" aria-label="Digit 1" class="w-16 h-16 text-center rounded-md bg-light-surface border-2 border-forest-green font-display text-display-lg text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+              <input type="text" maxlength="1" value="8" aria-label="Digit 2" class="w-16 h-16 text-center rounded-md bg-light-surface border-2 border-forest-green font-display text-display-lg text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+              <input type="text" maxlength="1" value="2" aria-label="Digit 3" class="w-16 h-16 text-center rounded-md bg-light-surface border-2 border-forest-green font-display text-display-lg text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+              <input type="text" maxlength="1" value="1" aria-label="Digit 4" class="w-16 h-16 text-center rounded-md bg-light-surface border-2 border-forest-green font-display text-display-lg text-forest-green tabular-nums focus:border-electric-blue focus:ring-0">
+            </div>
+
+            <button type="button" class="inline-flex items-center justify-center gap-gutter-sm self-start rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-xl py-gutter-sm font-label text-label-lg hover:-translate-y-0.5 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+              <span>Verify &amp; Mark Collected</span>
+            </button>
+          </div>
+
+          <!-- Matched Reservation Preview -->
+          <div class="col-span-5 rounded-lg bg-lime-tint border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">CODE MATCHED</span>
+              <span class="font-label text-label-md text-electric-blue tabular-nums">#4821</span>
+            </div>
+            <h3 class="font-headline text-headline-md text-forest-green">Ananya Sharma</h3>
+            <p class="font-body text-body-md text-forest-green">Homestyle Dal &amp; Roti Thali (x1)</p>
+            <div class="border-t border-forest-green pt-gutter-sm flex items-center justify-between tabular-nums">
+              <span class="font-label text-label-md text-light-on-surface-variant">Amount</span>
+              <span class="font-headline text-headline-md text-forest-green">₹65</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Reservations Table -->
+        <section aria-labelledby="reservations-table-title" class="rounded-md bg-surface-white border-2 border-forest-green overflow-hidden">
+          <header class="p-gutter-md border-b-2 border-forest-green bg-light-surface-container-low flex items-center justify-between">
+            <h2 id="reservations-table-title" class="font-headline text-headline-md text-forest-green">Active Reservations Queue</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums">Showing 3 pending pickups</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-cream-border bg-light-surface">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Customer</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Meal Item</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Qty</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Deadline</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Status</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cream-border">
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Ananya Sharma</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Homestyle Dal &amp; Roti Thali</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">1</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">9:30 PM</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-blue-tint border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-light-on-secondary-container">Awaiting Pickup</span></td>
+                  <td class="p-gutter-md text-right"><button type="button" class="rounded-full bg-lime-green border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Mark Collected</button></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Rohan Kulkarni</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Samosa &amp; Kulhad Chai Combo</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">2</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">8:30 PM</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-blue-tint border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-light-on-secondary-container">Awaiting Pickup</span></td>
+                  <td class="p-gutter-md text-right"><button type="button" class="rounded-full bg-lime-green border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Mark Collected</button></td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Meera Patel</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Evening Veg Pulao Bowl</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">1</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green tabular-nums">10:00 PM</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">Collected</span></td>
+                  <td class="p-gutter-md text-right font-label text-label-md text-light-on-surface-variant">Done</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- Admin Overview & Vendor Verification -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Admin Overview &amp; Vendor Verification</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Admin Left Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#admin-overview" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-forest-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-lime-green">ADMIN</span>
+          </a>
+        </div>
+
+        <nav aria-label="Admin primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#admin-overview" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">analytics</span>
+            <span>Admin Overview</span>
+          </a>
+          <a href="#users" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">group</span>
+            <span>User Management</span>
+          </a>
+          <a href="#vendor-verification" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified</span>
+              <span>Vendor Approvals</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">6</span>
+          </a>
+          <a href="#listings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">fastfood</span>
+            <span>Food Listings</span>
+          </a>
+          <a href="#reservations" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+            <span>Reservations</span>
+          </a>
+          <a href="#complaints" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">flag</span>
+              <span>Reports</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-coral text-light-on-primary-container border border-forest-green font-label text-label-md tabular-nums">2</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">settings</span>
+            <span>Admin Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-light-on-secondary-container uppercase">Platform Health</span>
+        <p class="font-headline text-title-md text-forest-green tabular-nums">99.4% Fulfillment</p>
+        <p class="font-body text-body-md text-light-on-surface-variant">Auto-expiry jobs active</p>
+      </div>
+    </aside>
+
+    <!-- Main Admin Console -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">PLATFORM OPERATIONS</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">ADMIN CONTROL CENTER</h1>
+        </div>
+        <button type="button" class="rounded-full bg-forest-green text-light-on-primary px-gutter-lg py-gutter-sm font-label text-label-lg">
+          Export Daily Audit
+        </button>
+      </header>
+
+      <main class="p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-xl">
+
+        <!-- 4-Column Platform Stats -->
+        <section aria-label="Platform statistics" class="grid grid-cols-4 gap-gutter-md">
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Active Listings</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">148</p>
+            <span class="font-label text-label-md text-electric-blue">Across 34 vendors</span>
+          </article>
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Meals Rescued (30d)</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">3,420</p>
+            <span class="inline-flex items-center self-start rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green tabular-nums">+24% MoM</span>
+          </article>
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Pending Vendors</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">6</p>
+            <span class="font-label text-label-md text-light-on-surface-variant">Awaiting FSSAI review</span>
+          </article>
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant uppercase">Open Complaints</span>
+            <p class="font-display text-display-lg text-forest-green tabular-nums">2</p>
+            <span class="inline-flex items-center self-start rounded-full bg-coral border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-light-on-primary-container">Needs triage</span>
+          </article>
+        </section>
+
+        <!-- Vendor Verification Queue Table -->
+        <section aria-labelledby="vendor-queue-title" class="rounded-md bg-surface-white border-2 border-forest-green overflow-hidden">
+          <header class="p-gutter-md border-b-2 border-forest-green bg-light-surface-container-low flex items-center justify-between">
+            <h2 id="vendor-queue-title" class="font-headline text-headline-md text-forest-green">Vendor Verification Queue</h2>
+            <span class="font-label text-label-md text-electric-blue tabular-nums">6 pending applications</span>
+          </header>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-cream-border bg-light-surface">
+                <tr>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Partner Name</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Type</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">Zone</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase">License / Docs</th>
+                  <th class="p-gutter-md font-label text-label-md text-forest-green uppercase text-right">Decision</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cream-border">
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Hostel 7 Night Canteen</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Hostel Mess</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green">North Campus</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">FSSAI Verified</span></td>
+                  <td class="p-gutter-md text-right space-x-2">
+                    <button type="button" class="rounded-full bg-lime-green border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Approve</button>
+                    <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Reject</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Bistro 42 Bakery</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Bakery &amp; Cafe</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green">Koramangala 4th Block</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">FSSAI Verified</span></td>
+                  <td class="p-gutter-md text-right space-x-2">
+                    <button type="button" class="rounded-full bg-lime-green border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Approve</button>
+                    <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Reject</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="p-gutter-md font-label text-label-lg text-forest-green">Spice Route Express</td>
+                  <td class="p-gutter-md font-body text-body-md text-light-on-surface-variant">Restaurant</td>
+                  <td class="p-gutter-md font-body text-body-md text-forest-green">Indiranagar</td>
+                  <td class="p-gutter-md"><span class="rounded-full bg-playful-pink border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-light-on-primary-container">Doc Pending</span></td>
+                  <td class="p-gutter-md text-right space-x-2">
+                    <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Request Doc</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Reports & No-Show Monitoring -->
+        <section aria-label="Reports and expiry monitoring" class="grid grid-cols-2 gap-gutter-lg">
+          <div class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-forest-green">Recent Complaints (2)</h2>
+            <div class="rounded-sm bg-coral-tint border border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-lg text-forest-green">#RPT-204 • Portion smaller than listed</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Deccan Spice Kitchen • 25m ago</p>
+              </div>
+              <button type="button" class="rounded-full bg-forest-green text-light-on-primary px-gutter-md py-1 font-label text-label-md">Review</button>
+            </div>
+          </div>
+
+          <div class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-forest-green">24h No-Show Restrictions</h2>
+            <div class="rounded-sm bg-light-surface border border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-lg text-forest-green">14 Accounts Currently Restricted</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Auto-lifted 24 hours after missed pickup</p>
+              </div>
+              <span class="rounded-full bg-blue-tint border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-light-on-secondary-container">Policy Active</span>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- Map / Nearby Vendors -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Nearby Vendors Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#home" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">SAVE</span>
+          </a>
+        </div>
+
+        <nav aria-label="Customer primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="#explore" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">restaurant_menu</span>
+            <span>Explore Food</span>
+          </a>
+          <a href="#map" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+            <span>Nearby Map</span>
+          </a>
+          <a href="#bookings" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+              <span>My Bookings</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">1</span>
+          </a>
+          <a href="#favorites" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">favorite</span>
+            <span>Favorites</span>
+          </a>
+          <a href="#notifications" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">3</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-light-on-secondary-container uppercase">Your Impact</span>
+        <p class="font-headline text-headline-md text-forest-green tabular-nums">12 Meals Saved</p>
+        <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹1,480 kept in your wallet</p>
+      </div>
+    </aside>
+
+    <!-- Main Map & Vendor Split -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">OPENSTREETMAP DISCOVERY</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">NEARBY FOOD PARTNERS</h1>
+        </div>
+        <span class="rounded-full bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md text-forest-green tabular-nums">4 Partners within 1.5 km</span>
+      </header>
+
+      <main class="p-gutter-xl max-w-6xl w-full mx-auto grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Left Vendor List -->
+        <section aria-label="Nearby partners list" class="col-span-5 flex flex-col gap-gutter-md">
+          <article class="rounded-md bg-lime-tint border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">0.3 km • Open Now</span>
+              <span class="font-label text-label-md text-electric-blue tabular-nums">5 meals left</span>
+            </div>
+            <h2 class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Dal &amp; Roti Thali from ₹65 • Pickup by 9:30 PM</p>
+            <a href="#food-details" class="mt-gutter-xs self-start rounded-full bg-forest-green text-light-on-primary px-gutter-md py-1 font-label text-label-md">View Deals →</a>
+          </article>
+
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-light-surface border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">0.2 km • Closing Soon</span>
+              <span class="font-label text-label-md text-electric-blue tabular-nums">8 meals left</span>
+            </div>
+            <h2 class="font-headline text-title-md text-forest-green">Campus Chai Adda</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Samosa &amp; Kulhad Chai from ₹30 • By 8:30 PM</p>
+            <a href="#food-details" class="mt-gutter-xs self-start rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-md py-1 font-label text-label-md">View Deals →</a>
+          </article>
+
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="rounded-full bg-light-surface border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">0.6 km • Open Now</span>
+              <span class="font-label text-label-md text-electric-blue tabular-nums">2 boxes left</span>
+            </div>
+            <h2 class="font-headline text-title-md text-forest-green">Crumb &amp; Crust Bakehouse</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">French Butter Croissants from ₹120 • By 8:45 PM</p>
+            <a href="#food-details" class="mt-gutter-xs self-start rounded-full bg-lime-green text-forest-green border border-forest-green px-gutter-md py-1 font-label text-label-md">View Deals →</a>
+          </article>
+        </section>
+
+        <!-- Right Interactive Map Canvas -->
+        <section aria-label="Interactive neighborhood map" class="col-span-7 rounded-lg bg-surface-white border-2 border-forest-green relative overflow-hidden min-h-96 p-gutter-lg flex flex-col justify-between replate-grid-paper">
+          <!-- Map Controls -->
+          <div class="flex items-center justify-between z-10">
+            <span class="rounded-full bg-surface-white border-2 border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Koramangala &amp; Campus Map</span>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Zoom in" class="w-9 h-9 rounded-full bg-surface-white border-2 border-forest-green font-headline text-title-md text-forest-green">+</button>
+              <button type="button" aria-label="Zoom out" class="w-9 h-9 rounded-full bg-surface-white border-2 border-forest-green font-headline text-title-md text-forest-green">−</button>
+            </div>
+          </div>
+
+          <!-- Stylized Map Pins -->
+          <div class="relative flex-1 my-gutter-md">
+            <div class="absolute top-12 left-16 rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+              Hostel 4 Mess • ₹65
+            </div>
+            <div class="absolute top-10 right-10 rounded-full bg-playful-pink border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md text-light-on-primary-container tabular-nums">
+              Crumb &amp; Crust • ₹120
+            </div>
+            <div class="absolute bottom-20 left-28 rounded-full bg-surface-white border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md text-forest-green tabular-nums">
+              Campus Chai Adda • ₹30
+            </div>
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-electric-blue text-light-on-secondary border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-md">
+              You (Gate 2)
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between z-10">
+            <span class="rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-body text-body-md text-light-on-surface-variant">OpenStreetMap Attribution • Live Radius: 1.5 km</span>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
+
+<!-- My Bookings -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — My Bookings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#home" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">SAVE</span>
+          </a>
+        </div>
+
+        <nav aria-label="Customer primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="#explore" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">restaurant_menu</span>
+            <span>Explore Food</span>
+          </a>
+          <a href="#map" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">map</span>
+            <span>Nearby Map</span>
+          </a>
+          <a href="#bookings" aria-current="page" class="flex items-center justify-between rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">receipt_long</span>
+              <span>My Bookings</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">1</span>
+          </a>
+          <a href="#favorites" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">favorite</span>
+            <span>Favorites</span>
+          </a>
+          <a href="#notifications" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">3</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-light-on-secondary-container uppercase">Your Impact</span>
+        <p class="font-headline text-headline-md text-forest-green tabular-nums">12 Meals Saved</p>
+        <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹1,480 kept in your wallet</p>
+      </div>
+    </aside>
+
+    <!-- Main Bookings Content -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">PICKUP PASSES</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">MY BOOKINGS</h1>
+        </div>
+        <div role="tablist" aria-label="Booking status filter" class="inline-flex rounded-full bg-surface-white border-2 border-forest-green p-1 gap-1">
+          <button type="button" id="tab-active" role="tab" aria-selected="true" class="rounded-full bg-forest-green text-light-on-primary px-gutter-md py-1 font-label text-label-md">Active (1)</button>
+          <button type="button" id="tab-past" role="tab" aria-selected="false" class="rounded-full text-forest-green px-gutter-md py-1 font-label text-label-md">Past (2)</button>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Active Bookings Panel -->
+        <section id="panel-active" role="tabpanel" aria-labelledby="tab-active" class="flex flex-col gap-gutter-md">
+          <article class="rounded-xl bg-surface-white border-2 border-forest-green overflow-hidden">
+            <div class="bg-lime-green border-b-2 border-forest-green px-gutter-lg py-gutter-sm flex items-center justify-between">
+              <span class="font-label text-label-md text-forest-green uppercase">READY FOR COLLECTION</span>
+              <span class="font-label text-label-md text-forest-green tabular-nums">Expires in 01h 18m</span>
+            </div>
+            <div class="p-gutter-lg flex items-center justify-between gap-gutter-lg">
+              <div class="flex items-center gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCv1prmt0JxUkU5bsczMfRu1qafsf-kZQU7qes7FWzd9rU-IylmisdANVfABoRaBj7BjjYeLm7dvJORJ1v2HaFRa0IpEZpvtzG60FGHJlZzMmW4a7wX2GAFomp49rF-oZfO6uMvfb_bIRRa82IEDkEeCE4ARWfj0oBUV-5_n7r51Jy44NuJy4sy6gx8Rno3Z_XZ1usgugKKvTP995M3eqQWJ28H5Z-j3oqaU4tLWFCvog81wMA" alt="Homestyle Dal and Roti Thali" class="w-24 h-24 rounded-md object-cover border-2 border-forest-green shrink-0">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 class="font-headline text-headline-md text-forest-green">Homestyle Dal &amp; Roti Thali (x1)</h2>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Hostel 4 Annapurna Mess • 0.3 km away</p>
+                  <p class="font-label text-label-md text-electric-blue tabular-nums">Pickup Today by 9:30 PM • ₹65</p>
+                </div>
+              </div>
+              <div class="rounded-lg bg-light-surface border-2 border-dashed border-forest-green px-gutter-lg py-gutter-md text-center shrink-0">
+                <span class="font-label text-label-md text-light-on-secondary-container uppercase">PICKUP CODE</span>
+                <p class="font-display text-display-lg text-forest-green tabular-nums">4821</p>
+              </div>
+            </div>
+          </article>
+
+          <div class="rounded-md bg-blue-tint border border-electric-blue p-gutter-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-electric-blue text-headline-md" aria-hidden="true">info</span>
+            <p class="font-body text-body-md text-light-on-secondary-container">
+              Please collect your meal before 9:30 PM. Uncollected no-shows trigger a 24-hour reservation cooldown so surplus food isn&#39;t wasted.
+            </p>
+          </div>
+        </section>
+
+        <!-- Past Bookings Panel (Hidden by default) -->
+        <section id="panel-past" role="tabpanel" aria-labelledby="tab-past" class="hidden flex-col gap-gutter-md">
+          <article class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAfP2kXPBdVTl_BqFpX8WJ5iRJHxXBK53A2t_k8nujVKf_oQODrfjShG89akNIZC3z6kNBsYUxxONZmzFJK8wytuIZ81zEVNMnjZ4M3jEWRnHxenk8bsvyfQliqn3GUYmVSPhR020apXGShdtf7L6v6Yo23VTg3V1fvJFUJnQlj4c7sD3UGXqQzhQgCB2oC0DIix3TZAes5gCdDmrRlMMQa6zb5PHqtKkUAKTBgOeNsjiZAVG6Z9K9_-Iw" alt="French Butter Croissants" class="w-16 h-16 rounded-sm object-cover border border-forest-green">
+              <div>
+                <h2 class="font-headline text-title-md text-forest-green">French Butter Croissants (3)</h2>
+                <p class="font-body text-body-md text-light-on-surface-variant">Crumb &amp; Crust Bakehouse • Collected Dec 4</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="rounded-full bg-lime-green border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green">Collected</span>
+              <button type="button" class="rounded-full bg-surface-white border border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Rate Meal</button>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabActive = document.getElementById('tab-active');
+      const tabPast = document.getElementById('tab-past');
+      const panelActive = document.getElementById('panel-active');
+      const panelPast = document.getElementById('panel-past');
+
+      tabActive.addEventListener('click', () => {
+        tabActive.classList.add('bg-forest-green', 'text-light-on-primary');
+        tabActive.classList.remove('text-forest-green');
+        tabPast.classList.remove('bg-forest-green', 'text-light-on-primary');
+        tabPast.classList.add('text-forest-green');
+        panelActive.classList.remove('hidden'); panelActive.classList.add('flex');
+        panelPast.classList.add('hidden'); panelPast.classList.remove('flex');
+      });
+
+      tabPast.addEventListener('click', () => {
+        tabPast.classList.add('bg-forest-green', 'text-light-on-primary');
+        tabPast.classList.remove('text-forest-green');
+        tabActive.classList.remove('bg-forest-green', 'text-light-on-primary');
+        tabActive.classList.add('text-forest-green');
+        panelPast.classList.remove('hidden'); panelPast.classList.add('flex');
+        panelActive.classList.add('hidden'); panelActive.classList.remove('flex');
+      });
+    })();
+  </script>
+
+
+</body></html>
+
+<!-- Map & Distance Calculator -->
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RePlate — Map &amp; Distance Calculator</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'forest-green': '#214B38',
+        'warm-cream': '#F4EFDF',
+        'electric-blue': '#3567D6',
+        'lime-green': '#E3FF78',
+        'playful-pink': '#F58DB8',
+        'coral': '#ED8668',
+        'surface-white': '#FFFFFF',
+        'cream-grid-line': '#E7E2D3',
+        'cream-border': '#CBC6B7',
+        'pink-tint': '#FFD9E5',
+        'lime-tint': '#FAFFE3',
+        'blue-tint': '#EEF0FF',
+        'coral-tint': '#FFEDE8',
+        'success': '#214B38',
+        'warning': '#99452C',
+        'light-primary': '#214B38',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#CDFBE1',
+        'light-on-primary-container': '#0A3826',
+        'light-secondary': '#3567D6',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF0FF',
+        'light-on-secondary-container': '#002B74',
+        'light-tertiary': '#E3FF78',
+        'light-on-tertiary': '#214B38',
+        'light-surface': '#F4EFDF',
+        'light-surface-dim': '#E7E2D3',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FAF7EE',
+        'light-surface-container': '#EFEAD9',
+        'light-on-surface': '#214B38',
+        'light-on-surface-variant': '#49473B',
+        'light-outline': '#7A776A',
+        'light-outline-variant': '#CBC6B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo Black"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['52px', { lineHeight: '54px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '35px', letterSpacing: '-0.75px', fontWeight: '400' }],
+        'display-lg': ['40px', { lineHeight: '42px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '31px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .replate-grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(203, 198, 183, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 198, 183, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex replate-grid-paper" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Left Sidebar (Shell Parity) -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-surface-white border-r-2 border-forest-green flex flex-col justify-between p-gutter-lg sticky top-0 self-start" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <a href="#home" class="flex items-center gap-gutter-sm">
+            <span class="font-display text-headline-lg text-forest-green tracking-tight">replate</span>
+            <span class="rounded-full bg-lime-green border border-forest-green px-gutter-xs py-0.5 font-label text-label-md text-forest-green">SAVE</span>
+          </a>
+        </div>
+
+        <nav aria-label="Customer primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+            <span>Home</span>
+          </a>
+          <a href="#explore" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">restaurant_menu</span>
+            <span>Explore Food</span>
+          </a>
+          <a href="#map" aria-current="page" class="flex items-center gap-gutter-sm rounded-full bg-lime-green border-2 border-forest-green px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green">
+            <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">map</span>
+            <span>Nearby Map</span>
+          </a>
+          <a href="#bookings" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">receipt_long</span>
+              <span>My Bookings</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">1</span>
+          </a>
+          <a href="#favorites" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">favorite</span>
+            <span>Favorites</span>
+          </a>
+          <a href="#notifications" class="flex items-center justify-between rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-electric-blue text-light-on-secondary border border-forest-green font-label text-label-md tabular-nums">3</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-sm rounded-full px-gutter-md py-gutter-sm font-label text-label-lg text-forest-green hover:bg-light-surface">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rounded-md bg-light-surface border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-light-on-secondary-container uppercase">Your Impact</span>
+        <p class="font-headline text-headline-md text-forest-green tabular-nums">12 Meals Saved</p>
+        <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">₹1,480 kept in your wallet</p>
+      </div>
+    </aside>
+
+    <!-- Main Map & Distance Calculator -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 bg-light-surface border-b-2 border-forest-green px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div>
+          <span class="inline-flex items-center rounded-full bg-surface-white border border-electric-blue px-gutter-sm py-0.5 font-label text-label-md text-electric-blue uppercase">LIVE DISTANCE &amp; ETA</span>
+          <h1 class="font-display text-headline-lg text-forest-green uppercase mt-1">MAP &amp; DISTANCE CALCULATOR</h1>
+        </div>
+
+        <!-- Travel Mode Selector -->
+        <div role="group" aria-label="Travel mode" class="inline-flex rounded-full bg-surface-white border-2 border-forest-green p-1 gap-1">
+          <button type="button" data-speed="5" data-mode="walk" class="mode-btn rounded-full bg-forest-green text-light-on-primary px-gutter-md py-1 font-label text-label-md">Walk</button>
+          <button type="button" data-speed="15" data-mode="cycle" class="mode-btn rounded-full text-forest-green px-gutter-md py-1 font-label text-label-md">Cycle</button>
+          <button type="button" data-speed="25" data-mode="ride" class="mode-btn rounded-full text-forest-green px-gutter-md py-1 font-label text-label-md">Scooter</button>
+        </div>
+      </header>
+
+      <main class="p-gutter-xl max-w-6xl w-full mx-auto grid grid-cols-12 gap-gutter-lg items-stretch">
+
+        <!-- Left Controls & Live Distance List -->
+        <section aria-label="Origin and distance list" class="col-span-5 flex flex-col gap-gutter-md">
+
+          <!-- Origin & Radius Box -->
+          <div class="rounded-md bg-surface-white border-2 border-forest-green p-gutter-md flex flex-col gap-gutter-sm">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-forest-green uppercase">Starting Point (or click map)</span>
+              <select id="origin-select" class="w-full rounded-DEFAULT bg-light-surface border-2 border-forest-green px-gutter-md py-gutter-xs font-label text-label-lg text-forest-green focus:border-electric-blue focus:ring-0">
+                <option value="50,52">Campus Gate 2 (Current)</option>
+                <option value="24,26">Hostel 4 Courtyard</option>
+                <option value="65,34">Central Library Lawn</option>
+                <option value="78,74">Koramangala 4th Block</option>
+              </select>
+            </label>
+
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span class="font-label text-label-md text-forest-green">Max Radius</span>
+              <span id="radius-label" class="font-label text-label-md text-electric-blue tabular-nums">1.5 km</span>
+            </div>
+            <input id="radius-range" type="range" min="0.5" max="2.5" step="0.25" value="1.5" class="w-full accent-forest-green">
+          </div>
+
+          <!-- Selected Vendor Distance Card -->
+          <div class="rounded-md bg-lime-green border-2 border-forest-green p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <span class="font-label text-label-md text-forest-green uppercase">Selected Route</span>
+              <h2 id="selected-name" class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</h2>
+              <p id="selected-eta" class="font-body text-body-md text-forest-green tabular-nums">0.34 km • 4 min walk</p>
+            </div>
+            <a href="#food-details" class="shrink-0 rounded-full bg-forest-green text-light-on-primary px-gutter-md py-gutter-xs font-label text-label-md">Claim ₹65 →</a>
+          </div>
+
+          <!-- Vendor Distance Cards -->
+          <div class="flex flex-col gap-gutter-sm" id="vendor-list">
+            <button type="button" data-vendor="0" class="vendor-row text-left rounded-md bg-lime-tint border-2 border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-headline text-title-md text-forest-green">Hostel 4 Annapurna Mess</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Dal &amp; Roti Thali • ₹65</p>
+              </div>
+              <span class="vendor-dist rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">0.34 km</span>
+            </button>
+
+            <button type="button" data-vendor="1" class="vendor-row text-left rounded-md bg-surface-white border-2 border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-headline text-title-md text-forest-green">Campus Chai Adda</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Samosa &amp; Chai • ₹30</p>
+              </div>
+              <span class="vendor-dist rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">0.28 km</span>
+            </button>
+
+            <button type="button" data-vendor="2" class="vendor-row text-left rounded-md bg-surface-white border-2 border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-headline text-title-md text-forest-green">Crumb &amp; Crust Bakehouse</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Butter Croissants • ₹120</p>
+              </div>
+              <span class="vendor-dist rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">0.68 km</span>
+            </button>
+
+            <button type="button" data-vendor="3" class="vendor-row text-left rounded-md bg-surface-white border-2 border-forest-green p-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-headline text-title-md text-forest-green">Deccan Spice Kitchen</p>
+                <p class="font-body text-body-md text-light-on-surface-variant">Chicken Biryani • ₹135</p>
+              </div>
+              <span class="vendor-dist rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-label text-label-md text-forest-green tabular-nums">0.95 km</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Interactive Map Canvas with Dotted Route & Distance Pill -->
+        <section aria-label="Interactive distance map" id="map-canvas" class="col-span-7 rounded-lg bg-surface-white border-2 border-forest-green relative overflow-hidden min-h-96 p-gutter-lg flex flex-col justify-between replate-grid-paper cursor-crosshair">
+          <div class="flex items-center justify-between z-10 pointer-events-none">
+            <span class="rounded-full bg-surface-white border-2 border-forest-green px-gutter-md py-1 font-label text-label-md text-forest-green">Click anywhere on map to move origin</span>
+            <span id="map-eta-pill" class="rounded-full bg-electric-blue text-light-on-secondary border-2 border-forest-green px-gutter-md py-1 font-label text-label-md tabular-nums">0.34 km • 4 min walk</span>
+          </div>
+
+          <!-- SVG Dotted Route Overlay -->
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none">
+            <circle id="radius-circle" cx="50" cy="52" r="32" fill="rgba(227, 255, 120, 0.18)" stroke="#214B38" stroke-width="0.4" stroke-dasharray="1.5 1.5"></circle>
+            <line id="route-line" x1="50" y1="52" x2="22" y2="22" stroke="#3567D6" stroke-width="0.9" stroke-dasharray="2 2" stroke-linecap="round"></line>
+          </svg>
+
+          <!-- Pins Layer -->
+          <div class="relative flex-1 my-gutter-md pointer-events-none">
+            <div id="user-pin" style="left: 50%; top: 52%;" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-electric-blue text-light-on-secondary border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md">
+              You
+            </div>
+            <div style="left: 22%; top: 22%;" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-lime-green text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">
+              Hostel 4 • ₹65
+            </div>
+            <div style="left: 34%; top: 76%;" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface-white text-forest-green border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">
+              Chai Adda • ₹30
+            </div>
+            <div style="left: 78%; top: 20%;" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-playful-pink text-light-on-primary-container border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">
+              Crumb &amp; Crust • ₹120
+            </div>
+            <div style="left: 80%; top: 78%;" class="absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-coral text-light-on-primary-container border-2 border-forest-green px-gutter-sm py-0.5 font-label text-label-md tabular-nums">
+              Deccan Spice • ₹135
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between z-10 pointer-events-none">
+            <span class="rounded-full bg-surface-white border border-forest-green px-gutter-sm py-0.5 font-body text-body-md text-light-on-surface-variant">OpenStreetMap • Straight-line &amp; walking ETA</span>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const vendors = [
+        { name: 'Hostel 4 Annapurna Mess', x: 22, y: 22, price: 65 },
+        { name: 'Campus Chai Adda', x: 34, y: 76, price: 30 },
+        { name: 'Crumb & Crust Bakehouse', x: 78, y: 20, price: 120 },
+        { name: 'Deccan Spice Kitchen', x: 80, y: 78, price: 135 }
+      ];
+      let origin = { x: 50, y: 52 };
+      let selectedIdx = 0;
+      let speedKmh = 5;
+      let modeLabel = 'walk';
+
+      const userPin = document.getElementById('user-pin');
+      const routeLine = document.getElementById('route-line');
+      const radiusCircle = document.getElementById('radius-circle');
+      const radiusRange = document.getElementById('radius-range');
+      const radiusLabel = document.getElementById('radius-label');
+      const originSelect = document.getElementById('origin-select');
+      const mapCanvas = document.getElementById('map-canvas');
+      const selectedName = document.getElementById('selected-name');
+      const selectedEta = document.getElementById('selected-eta');
+      const mapEtaPill = document.getElementById('map-eta-pill');
+      const distBadges = document.querySelectorAll('.vendor-dist');
+
+      function calcKm(v) {
+        const dx = v.x - origin.x;
+        const dy = v.y - origin.y;
+        return Math.max(0.08, Math.sqrt(dx * dx + dy * dy) * 0.022);
+      }
+
+      function updateUI() {
+        userPin.style.left = origin.x + '%';
+        userPin.style.top = origin.y + '%';
+        radiusCircle.setAttribute('cx', origin.x);
+        radiusCircle.setAttribute('cy', origin.y);
+
+        const target = vendors[selectedIdx];
+        routeLine.setAttribute('x1', origin.x);
+        routeLine.setAttribute('y1', origin.y);
+        routeLine.setAttribute('x2', target.x);
+        routeLine.setAttribute('y2', target.y);
+
+        vendors.forEach((v, i) => {
+          const km = calcKm(v);
+          distBadges[i].textContent = km.toFixed(2) + ' km';
+        });
+
+        const km = calcKm(target);
+        const mins = Math.max(1, Math.round((km / speedKmh) * 60));
+        const etaStr = `${km.toFixed(2)} km • ${mins} min ${modeLabel}`;
+        selectedName.textContent = target.name;
+        selectedEta.textContent = etaStr;
+        mapEtaPill.textContent = etaStr;
+      }
+
+      document.querySelectorAll('.vendor-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedIdx = Number(btn.getAttribute('data-vendor'));
+          document.querySelectorAll('.vendor-row').forEach((b) => {
+            b.classList.remove('bg-lime-tint');
+            b.classList.add('bg-surface-white');
+          });
+          btn.classList.remove('bg-surface-white');
+          btn.classList.add('bg-lime-tint');
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speedKmh = Number(btn.getAttribute('data-speed'));
+          modeLabel = btn.getAttribute('data-mode');
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            b.classList.remove('bg-forest-green', 'text-light-on-primary');
+            b.classList.add('text-forest-green');
+          });
+          btn.classList.add('bg-forest-green', 'text-light-on-primary');
+          btn.classList.remove('text-forest-green');
+          updateUI();
+        });
+      });
+
+      originSelect.addEventListener('change', () => {
+        const [x, y] = originSelect.value.split(',').map(Number);
+        origin = { x, y };
+        updateUI();
+      });
+
+      radiusRange.addEventListener('input', () => {
+        const rKm = Number(radiusRange.value);
+        radiusLabel.textContent = rKm.toFixed(2).replace(/\.00$/, '') + ' km';
+        radiusCircle.setAttribute('r', String(rKm * 21));
+      });
+
+      mapCanvas.addEventListener('click', (e) => {
+        const rect = mapCanvas.getBoundingClientRect();
+        origin.x = Math.min(92, Math.max(8, ((e.clientX - rect.left) / rect.width) * 100));
+        origin.y = Math.min(90, Math.max(10, ((e.clientY - rect.top) / rect.height) * 100));
+        updateUI();
+      });
+
+      updateUI();
+    })();
+  </script>
+
+
+</body></html>
