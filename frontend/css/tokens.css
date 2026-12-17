@@ -1,0 +1,81 @@
+/* ==========================================================================
+   RePlate Design Tokens & Bootstrap 5.3 Overrides
+   PRD Section 6.2 — Forest & Cream Palette (Premium & Minimal)
+   ========================================================================== */
+
+:root {
+  /* Core Brand & Surface Palette */
+  --color-forest: #123D32;
+  --color-forest-dark: #102B26;
+  --color-cream: #F7F5EF;
+  --color-white: #FFFFFF;
+  --color-sage: #DCE8D9;
+  --color-sage-subtle: #EDF3EB;
+  --color-charcoal: #292D2A;
+  --color-muted: #5C645F; /* Contrast-checked >= 4.8:1 against #FFFFFF & #F7F5EF */
+  --color-border: #E4E7E2;
+  --color-border-strong: #CBD1C8;
+  --color-accent: #E6A35C;
+  --color-accent-bg: #FDF4EA;
+  --color-accent-text: #7A4710;
+  --color-danger: #B42318;
+  --color-danger-bg: #FEF3F2;
+  --color-success: #237A4B;
+  --color-success-bg: #ECFDF3;
+
+  /* Typography */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-urdu: "Noto Nastaliq Urdu", "Noto Sans Arabic", sans-serif;
+
+  /* Restrained Type Scale */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px */
+  --text-base: 1rem;      /* 16px */
+  --text-lg: 1.125rem;    /* 18px */
+  --text-xl: 1.375rem;    /* 22px */
+  --text-2xl: 1.75rem;    /* 28px */
+  --text-3xl: 2.25rem;    /* 36px */
+
+  /* 4px / 8px Spacing Scale */
+  --space-1: 0.25rem;     /* 4px */
+  --space-2: 0.5rem;      /* 8px */
+  --space-3: 0.75rem;     /* 12px */
+  --space-4: 1rem;        /* 16px */
+  --space-5: 1.5rem;      /* 24px */
+  --space-6: 2rem;        /* 32px */
+  --space-7: 3rem;        /* 48px */
+  --space-8: 4rem;        /* 64px */
+
+  /* Moderate Radii (PRD Section 6.4: 10–16px for cards, restrained controls) */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Restrained Shadows */
+  --shadow-xs: 0 1px 2px rgba(16, 43, 38, 0.04);
+  --shadow-sm: 0 2px 8px rgba(16, 43, 38, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 43, 38, 0.08);
+
+  /* Focus Ring */
+  --focus-ring: 0 0 0 3px rgba(18, 61, 50, 0.22);
+
+  /* Layout Constraints */
+  --container-max: 1200px;
+  --header-height: 68px;
+
+  /* Bootstrap 5.3 Root Variable Overrides */
+  --bs-body-font-family: var(--font-sans);
+  --bs-body-bg: var(--color-cream);
+  --bs-body-color: var(--color-charcoal);
+  --bs-primary: #123D32;
+  --bs-primary-rgb: 18, 61, 50;
+  --bs-secondary: #5C645F;
+  --bs-success: #237A4B;
+  --bs-danger: #B42318;
+  --bs-border-color: var(--color-border);
+  --bs-border-radius: var(--radius-md);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-link-color: #123D32;
+  --bs-link-hover-color: #102B26;
+}

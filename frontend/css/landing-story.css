@@ -1,0 +1,418 @@
+/* RePlate — One Continuous Story Landing Page Styles */
+
+/* =========================================================
+   Landing Hero — full-bleed local artwork with overlaid copy
+   ========================================================= */
+.landing-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 90vh;
+  background-color: #1652c2;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+.landing-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  z-index: -2;
+}
+
+.landing-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 28, 80, 0.32) 0%,
+    rgba(10, 28, 80, 0.06) 24%,
+    rgba(10, 28, 80, 0) 60%,
+    rgba(10, 28, 80, 0.28) 100%
+  );
+}
+
+/* Header */
+.landing-hero__header {
+  width: 100%;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.landing-hero__header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.landing-hero__logo {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.landing-hero__nav {
+  display: none;
+  gap: 2rem;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 0.875rem;
+}
+
+.landing-hero__nav a {
+  color: rgba(255, 255, 255, 0.95);
+  text-decoration: none;
+  transition: color 0.2s ease-out;
+}
+
+.landing-hero__nav a:hover {
+  color: #e3ff78;
+}
+
+.landing-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 20px);
+}
+
+.landing-hero__partner {
+  display: none;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-size: 0.875rem;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease-out;
+}
+
+.landing-hero__partner:hover {
+  color: #e3ff78;
+}
+
+.landing-hero__login {
+  background: #ffffff;
+  color: #214b38;
+  border-radius: 9999px;
+  padding: 8px 20px;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+.landing-hero__login:hover {
+  background: #e3ff78;
+}
+
+/* Copy */
+.landing-hero__inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(18px, 3.5vw, 46px) 20px clamp(150px, 24vh, 290px);
+}
+
+.landing-hero__wordmark {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: clamp(4rem, 15vw, 11rem);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+  user-select: none;
+}
+
+.landing-hero__tagline {
+  margin: clamp(10px, 1.5vw, 18px) 0 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: clamp(1.25rem, 3.6vw, 2.6rem);
+  line-height: 1.05;
+  color: #ffffff;
+}
+
+.landing-hero__desc {
+  margin: clamp(10px, 1.4vw, 16px) 0 0;
+  max-width: 38rem;
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.landing-hero__ctas {
+  margin-top: clamp(16px, 2.2vmin, 28px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.landing-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 9999px;
+  padding: 12px 26px;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.landing-hero__cta--primary {
+  background: #e3ff78;
+  color: #214b38;
+  border: 2px solid #214b38;
+}
+
+.landing-hero__cta--ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}
+
+.landing-hero__cta--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Floating stickers */
+.landing-hero__badges {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: clamp(20px, 5vw, 64px);
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 clamp(16px, 7vw, 120px);
+  pointer-events: none;
+}
+
+.landing-hero__sticker {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  color: #214b38;
+  box-shadow: 0 10px 24px rgba(10, 28, 80, 0.25);
+}
+
+.landing-hero__sticker--off {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  background: #e3ff78;
+  border: 2px solid #214b38;
+  border-radius: 18px;
+  padding: clamp(8px, 1.4vw, 16px) clamp(14px, 2.2vw, 24px);
+  transform: rotate(-7deg);
+}
+
+.landing-hero__sticker-value {
+  font-weight: 800;
+  font-size: clamp(1.5rem, 4vw, 2.6rem);
+  letter-spacing: -0.02em;
+}
+
+.landing-hero__sticker-label {
+  margin-top: 6px;
+  font-weight: 800;
+  font-size: clamp(0.5rem, 1vw, 0.72rem);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.landing-hero__sticker--surplus {
+  background: #ffffff;
+  border-radius: 9999px;
+  padding: clamp(6px, 1vw, 12px) clamp(14px, 2.2vw, 22px);
+  font-weight: 700;
+  font-size: clamp(0.7rem, 1.4vw, 0.95rem);
+  transform: rotate(4deg);
+}
+
+/* Hero responsive breakpoints */
+@media (min-width: 768px) {
+  .landing-hero__nav {
+    display: flex;
+  }
+}
+
+@media (min-width: 900px) {
+  .landing-hero__partner {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-hero {
+    min-height: 82vh;
+  }
+
+  .landing-hero__inner {
+    padding-bottom: clamp(120px, 26vh, 230px);
+  }
+
+  .landing-hero__badges {
+    bottom: 16px;
+    padding: 0 14px;
+  }
+
+  .landing-hero__sticker--surplus {
+    font-size: 0.66rem;
+  }
+}
+
+/* Scalloped top edge for the food table matching reference */
+.story-table-scallop {
+  background-color: #C86D51;
+  background-image:
+    radial-gradient(circle at 22px 0px, #F4EFDF 22px, transparent 23px);
+  background-size: 44px 24px;
+  background-repeat: repeat-x;
+}
+
+/* Dotted journey guide path */
+.story-dotted-path {
+  stroke: #3567D6;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 7;
+  stroke-linecap: round;
+  fill: none;
+  opacity: 0.72;
+}
+
+/* Scroll-driven character layer */
+.story-character-stage {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 25;
+  overflow: hidden;
+}
+
+.story-character-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 108px;
+  height: 148px;
+  will-change: transform, opacity;
+  transform-origin: center bottom;
+  opacity: 0;
+}
+
+@media (max-width: 767px) {
+  .story-character-actor {
+    width: 76px;
+    height: 104px;
+  }
+}
+
+/* Card entrance animations (IntersectionObserver) */
+.story-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.96);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.story-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Interactive card hover & touch feedback */
+.story-card-interactive {
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease-out;
+  will-change: transform;
+}
+
+.story-card-interactive .card-illus {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .story-card-interactive:hover {
+    transform: translate3d(0, -8px, 0) rotate(var(--hover-tilt, -1deg)) scale(1.015);
+    box-shadow: 0 14px 0 0 #214B38;
+  }
+
+  .story-card-interactive:hover .card-illus {
+    transform: translate3d(0, -4px, 0) scale(1.06) rotate(2deg);
+  }
+}
+
+.story-card-interactive:active {
+  transform: translate3d(0, -2px, 0) scale(0.99);
+  box-shadow: 0 4px 0 0 #214B38;
+}
+
+/* Button micro-interactions */
+.story-btn {
+  transition:
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.story-btn:hover {
+  transform: translate3d(0, -2px, 0);
+}
+
+.story-btn:active {
+  transform: translate3d(0, 1px, 0) scale(0.98);
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .story-character-stage {
+    display: none !important;
+  }
+
+  .story-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .story-card-interactive,
+  .story-card-interactive .card-illus,
+  .story-btn {
+    transition: none !important;
+  }
+
+  .story-card-interactive:hover,
+  .story-card-interactive:hover .card-illus,
+  .story-btn:hover {
+    transform: none !important;
+  }
+}

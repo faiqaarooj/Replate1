@@ -1,0 +1,632 @@
+/* ==========================================================================
+   RePlate Component Styles
+   Buttons, food listing cards, filter pills, forms, validation & notices
+   ========================================================================== */
+
+/* Buttons (clear primary, secondary, disabled, focus states) */
+.btn-replate-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.625rem 1.25rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-white);
+  background-color: var(--color-forest);
+  border: 1px solid var(--color-forest);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-replate-primary:hover {
+  background-color: var(--color-forest-dark);
+  border-color: var(--color-forest-dark);
+  color: var(--color-white);
+}
+
+.btn-replate-primary:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.btn-replate-primary:disabled,
+.btn-replate-primary[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-replate-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.625rem 1.25rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-forest);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-replate-secondary:hover {
+  background-color: var(--color-sage-subtle);
+  border-color: var(--color-forest);
+  color: var(--color-forest-dark);
+}
+
+.btn-replate-secondary:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.btn-sm-replate {
+  padding: 0.45rem 0.9rem;
+  font-size: var(--text-sm);
+}
+
+/* How-it-works Step Cards */
+.step-card {
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  height: 100%;
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-forest);
+  color: var(--color-white);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  margin-bottom: var(--space-3);
+}
+
+/* Food Listing Card — Food-photography-led, easy-to-scan price/stock/window */
+.listing-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.listing-card:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.listing-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--color-sage-subtle);
+  overflow: hidden;
+}
+
+.listing-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fallback surface when external photo is unavailable */
+.listing-img-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  background-color: var(--color-sage);
+  color: var(--color-forest-dark);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Restrained Discount Badge (Accent #E6A35C used sparingly for discount highlight) */
+.badge-discount {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-start: var(--space-3);
+  background-color: var(--color-accent);
+  color: var(--color-charcoal);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-xs);
+}
+
+.badge-category {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-muted);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.listing-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: var(--space-4);
+}
+
+.listing-vendor {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 2px;
+}
+
+.listing-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-charcoal);
+  margin-bottom: var(--space-2);
+  line-height: 1.35;
+}
+
+.listing-desc {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin-bottom: var(--space-3);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.listing-meta-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-3) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--color-charcoal);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.listing-meta-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta-label {
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+
+/* Status communicates with BOTH text and color (PRD Section 6.4) */
+.portion-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+.portion-status--available {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.portion-status--low {
+  background-color: var(--color-accent-bg);
+  color: var(--color-accent-text);
+}
+
+.listing-footer {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.price-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.price-original {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.price-discounted {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-forest);
+  line-height: 1.2;
+}
+
+/* Category Filter Pills (PRD Section 6.4: pills allowed for compact filters) */
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-pill {
+  padding: 0.4rem 0.9rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-charcoal);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--color-forest);
+  color: var(--color-forest);
+}
+
+.filter-pill[aria-pressed="true"] {
+  background-color: var(--color-forest);
+  border-color: var(--color-forest);
+  color: var(--color-white);
+}
+
+/* Forms & Inline Validation */
+.form-label-replate {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-charcoal);
+  margin-bottom: 6px;
+}
+
+.form-control-replate,
+.form-select-replate {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--color-charcoal);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control-replate:focus,
+.form-select-replate:focus {
+  outline: none;
+  border-color: var(--color-forest);
+  box-shadow: var(--focus-ring);
+}
+
+.form-control-replate[aria-invalid="true"],
+.form-select-replate[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  background-color: var(--color-danger-bg);
+}
+
+.field-error {
+  margin-top: 6px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-danger);
+}
+
+.password-field-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.password-field-group .form-control-replate {
+  padding-inline-end: 4.5rem;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-forest);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+  background-color: var(--color-sage-subtle);
+}
+
+/* Account Role Radio Cards (Register Page — Customer / Vendor only) */
+.role-option-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.role-card-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.role-card-label:has(input:checked) {
+  border-color: var(--color-forest);
+  background-color: var(--color-sage-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-forest);
+}
+
+.role-card-label:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.role-card-title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-charcoal);
+}
+
+.role-card-desc {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Notices, Mock Data Banner & Empty States */
+.notice-banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+}
+
+.notice-banner--demo {
+  background-color: var(--color-sage-subtle);
+  border-color: var(--color-sage);
+  color: var(--color-forest-dark);
+}
+
+.notice-banner--intent {
+  background-color: var(--color-accent-bg);
+  border-color: var(--color-accent);
+  color: var(--color-charcoal);
+}
+
+.notice-banner--info {
+  background-color: var(--color-cream);
+  border-color: var(--color-border-strong);
+  color: var(--color-charcoal);
+}
+
+.notice-banner--error {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.state-panel {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  max-width: 540px;
+  margin-inline: auto;
+}
+
+/* Mobile Leaflet Map Shell & Popup Styling (Mobile-only < 768px) */
+.mobile-map-shell {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-xs);
+}
+
+.mobile-map-canvas {
+  width: 100%;
+  height: 380px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-sage-subtle);
+  z-index: 1;
+}
+
+.replate-map-popup {
+  font-family: var(--font-sans);
+  color: var(--color-charcoal);
+  min-width: 210px;
+  max-width: 250px;
+}
+
+.replate-map-popup__vendor {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 2px;
+}
+
+.replate-map-popup__item {
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.replate-map-popup__item:first-of-type {
+  padding-top: 4px;
+  margin-top: 4px;
+}
+
+.replate-map-popup__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.replate-map-popup__price {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-forest);
+}
+
+.replate-map-popup__pickup {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-bottom: 8px;
+}
+
+/* Listing Title Link & Pagination Bar */
+.listing-title-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.listing-title-btn:hover {
+  color: var(--color-forest);
+  text-decoration: underline;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+/* Vendor Workspace Functional Foundation (Minimal, clean, token-based) */
+.stat-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  height: 100%;
+}
+
+.stat-card__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.stat-card__value {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--color-charcoal);
+  line-height: 1.2;
+}
+
+.workspace-panel {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+
+.status-badge--active {
+  background-color: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.status-badge--paused {
+  background-color: var(--color-accent-bg);
+  color: var(--color-accent-text);
+}
+
+.status-badge--inactive {
+  background-color: var(--color-cream);
+  border-color: var(--color-border-strong);
+  color: var(--color-muted);
+}
+
+.vendor-listing-row {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+}
+
+.vendor-listing-thumb {
+  width: 88px;
+  height: 68px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background-color: var(--color-sage-subtle);
+  flex-shrink: 0;
+}
+
+.vendor-listing-thumb-fallback {
+  width: 88px;
+  height: 68px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-sage-subtle);
+  color: var(--color-forest-dark);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px;
+  flex-shrink: 0;
+}

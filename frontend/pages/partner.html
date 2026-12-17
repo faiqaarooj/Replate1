@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Partner with RePlate — Vendor Application</title>
+    <meta
+      name="description"
+      content="Apply to partner with RePlate and list surplus food from your restaurant, bakery, café, or campus mess."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="icon" href="../assets/icons/replate-mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header id="site-header"></header>
+
+    <main id="main-content" class="py-4 pb-5">
+      <div class="container-replate">
+        <div class="row g-4 align-items-start">
+          <div class="col-12 col-lg-8">
+            <div class="workspace-panel">
+              <h1 class="h3 mb-1">Partner with RePlate</h1>
+              <p class="small text-muted-replate mb-4">
+                Submit a partnership application for your food business. Our team reviews every application before issuing an account activation invitation. No password is needed now.
+              </p>
+
+              <div
+                id="partner-form-feedback"
+                class="notice-banner d-none"
+                role="alert"
+                aria-live="assertive"
+              ></div>
+
+              <form id="partner-application-form" novalidate>
+                <!-- 1. Applicant Information -->
+                <h2 class="h6 border-bottom pb-2 mb-3">1. Applicant information</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-12 col-md-6">
+                    <label for="app-name" class="form-label-replate">Full name *</label>
+                    <input type="text" id="app-name" class="form-control-replate" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-email" class="form-label-replate">Email address *</label>
+                    <input type="email" id="app-email" class="form-control-replate" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-phone" class="form-label-replate">Phone number *</label>
+                    <input type="tel" id="app-phone" class="form-control-replate" placeholder="+92-300-1234567" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-role" class="form-label-replate">Position / role in business *</label>
+                    <input type="text" id="app-role" class="form-control-replate" placeholder="e.g., Owner, Operations Manager" required />
+                  </div>
+                </div>
+
+                <!-- 2. Business Information -->
+                <h2 class="h6 border-bottom pb-2 mb-3">2. Business information</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-12 col-md-6">
+                    <label for="app-business-name" class="form-label-replate">Business name *</label>
+                    <input type="text" id="app-business-name" class="form-control-replate" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-business-type" class="form-label-replate">Business type *</label>
+                    <select id="app-business-type" class="form-select-replate" required>
+                      <option value="restaurant">Restaurant</option>
+                      <option value="cafe">Café</option>
+                      <option value="bakery">Bakery</option>
+                      <option value="grocery_store">Grocery store</option>
+                      <option value="campus_mess">University / campus mess</option>
+                      <option value="hotel">Hotel</option>
+                      <option value="catering">Catering business</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label for="app-business-desc" class="form-label-replate">Business description *</label>
+                    <textarea id="app-business-desc" rows="3" class="form-control-replate" placeholder="Tell us about your food offerings and operations." required></textarea>
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-website" class="form-label-replate">Website or social media (optional)</label>
+                    <input type="text" id="app-website" class="form-control-replate" placeholder="https://instagram.com/..." />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-reg-details" class="form-label-replate">Business registration details (optional)</label>
+                    <input type="text" id="app-reg-details" class="form-control-replate" placeholder="NTN / PFA license reference" />
+                  </div>
+                </div>
+
+                <!-- 3. Location & Service Area -->
+                <h2 class="h6 border-bottom pb-2 mb-3">3. Location &amp; service area</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-12">
+                    <label for="app-address" class="form-label-replate">Complete business address *</label>
+                    <input type="text" id="app-address" class="form-control-replate" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="app-city" class="form-label-replate">City *</label>
+                    <input type="text" id="app-city" class="form-control-replate" value="Lahore" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="app-area" class="form-label-replate">Neighborhood / area *</label>
+                    <input type="text" id="app-area" class="form-control-replate" placeholder="e.g., Gulberg, DHA" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="app-postal" class="form-label-replate">Postal code (optional)</label>
+                    <input type="text" id="app-postal" class="form-control-replate" />
+                  </div>
+                  <div class="col-12">
+                    <label for="app-pickup-location" class="form-label-replate">Customer pickup counter / instructions *</label>
+                    <input type="text" id="app-pickup-location" class="form-control-replate" placeholder="e.g., Main Boulevard, Block K, Gulberg II (front counter)" required />
+                  </div>
+                </div>
+
+                <!-- 4. Surplus Food Information -->
+                <h2 class="h6 border-bottom pb-2 mb-3">4. Surplus food information</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-12 col-md-8">
+                    <label for="app-food-types" class="form-label-replate">Types of surplus food available *</label>
+                    <input type="text" id="app-food-types" class="form-control-replate" placeholder="e.g., Breads, pastries, cooked rice meals" required />
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="app-portions" class="form-label-replate">Typical portions / day *</label>
+                    <input type="number" id="app-portions" class="form-control-replate" min="1" value="10" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-days" class="form-label-replate">Days of operation *</label>
+                    <input type="text" id="app-days" class="form-control-replate" placeholder="e.g., Mon–Sun" required />
+                  </div>
+                  <div class="col-12 col-md-6">
+                    <label for="app-hours" class="form-label-replate">Available pickup hours *</label>
+                    <input type="text" id="app-hours" class="form-control-replate" placeholder="e.g., 8:30 PM – 10:30 PM" required />
+                  </div>
+                  <div class="col-12">
+                    <label for="app-storage" class="form-label-replate">Food preparation &amp; storage information *</label>
+                    <textarea id="app-storage" rows="2" class="form-control-replate" placeholder="How surplus food is stored and packed safely for collection." required></textarea>
+                  </div>
+                  <div class="col-12">
+                    <label for="app-frequency" class="form-label-replate">Expected listing frequency *</label>
+                    <select id="app-frequency" class="form-select-replate" required>
+                      <option value="Daily">Daily</option>
+                      <option value="3-5 times per week">3–5 times per week</option>
+                      <option value="Weekends only">Weekends only</option>
+                      <option value="Occasionally">Occasionally</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- 5. Additional Information -->
+                <h2 class="h6 border-bottom pb-2 mb-3">5. Additional information (optional)</h2>
+                <div class="row g-3 mb-4">
+                  <div class="col-12">
+                    <label for="app-ngo" class="form-label-replate">NGO / charity / community affiliation</label>
+                    <input type="text" id="app-ngo" class="form-control-replate" />
+                  </div>
+                  <div class="col-12">
+                    <label for="app-comments" class="form-label-replate">Additional comments</label>
+                    <textarea id="app-comments" rows="2" class="form-control-replate"></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" id="partner-submit-btn" class="btn-replate-primary w-100">
+                  Submit partnership application
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Application Status Tracker -->
+          <div class="col-12 col-lg-4">
+            <aside class="workspace-panel" aria-labelledby="status-tracker-heading">
+              <h2 id="status-tracker-heading" class="h5 mb-2">Track application status</h2>
+              <p class="small text-muted-replate mb-3">
+                Already applied? Enter your application ID and email to check review status.
+              </p>
+
+              <form id="status-lookup-form" class="d-flex flex-column gap-2" novalidate>
+                <div>
+                  <label for="lookup-id" class="form-label-replate">Application ID</label>
+                  <input type="number" id="lookup-id" class="form-control-replate" min="1" required />
+                </div>
+                <div>
+                  <label for="lookup-email" class="form-label-replate">Applicant email</label>
+                  <input type="email" id="lookup-email" class="form-control-replate" required />
+                </div>
+                <button type="submit" class="btn-replate-secondary btn-sm-replate mt-1">
+                  Check status
+                </button>
+              </form>
+
+              <div id="status-lookup-result" class="notice-banner notice-banner--info mt-3 d-none"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/partner.js"></script>
+  </body>
+</html>

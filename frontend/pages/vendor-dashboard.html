@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vendor Workspace — RePlate</title>
+    <meta
+      name="description"
+      content="Manage your RePlate surplus food listings, pickup windows, prices, images, and availability."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="../css/tokens.css" />
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/layout.css" />
+    <link rel="stylesheet" href="../css/components.css" />
+    <link rel="stylesheet" href="../css/responsive.css" />
+    <link rel="icon" href="../assets/icons/replate-mark.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header id="site-header"></header>
+
+    <main id="main-content" class="py-4 pb-5">
+      <div class="container-replate">
+        <!-- Access / Loading / Pending Approval / Role Gate -->
+        <div id="vendor-access-gate">
+          <div class="state-panel" role="status" aria-live="polite">
+            <div
+              class="spinner-border spinner-border-sm text-success mb-2"
+              role="status"
+              aria-hidden="true"
+            ></div>
+            <h1 class="h6 mb-1">Verifying vendor session…</h1>
+            <p class="small text-muted-replate mb-0">
+              Checking account permissions and workspace access.
+            </p>
+          </div>
+        </div>
+
+        <!-- Protected Functional Workspace (Revealed ONLY for approved, active vendors) -->
+        <div id="vendor-workspace-content" class="d-none">
+          <!-- Workspace Header -->
+          <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+            <div>
+              <h1 class="mb-1" id="workspace-business-heading">Vendor Workspace</h1>
+              <p class="small text-muted-replate mb-0" id="workspace-business-subtitle">
+                Publish and manage surplus food portions for customer collection.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <a href="explore.html" class="btn-replate-secondary btn-sm-replate">
+                View public Explore
+              </a>
+              <button
+                type="button"
+                id="btn-new-listing-mode"
+                class="btn-replate-primary btn-sm-replate"
+              >
+                + New listing
+              </button>
+            </div>
+          </div>
+
+          <!-- Global Workspace Status / Action Feedback -->
+          <div
+            id="workspace-feedback-banner"
+            class="notice-banner d-none"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <!-- Section A: Vendor Overview (Real Backend Counts) -->
+          <section class="mb-4" aria-labelledby="overview-heading">
+            <h2 id="overview-heading" class="visually-hidden">Listing overview</h2>
+            <div class="row g-3">
+              <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                  <div class="stat-card__label">Total listings</div>
+                  <div class="stat-card__value" id="stat-total-listings">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                  <div class="stat-card__label">Active listings</div>
+                  <div class="stat-card__value text-success" id="stat-active-listings">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                  <div class="stat-card__label">Paused listings</div>
+                  <div class="stat-card__value" id="stat-paused-listings">0</div>
+                </div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                  <div class="stat-card__label">Unavailable / Expired</div>
+                  <div class="stat-card__value text-muted-replate" id="stat-inactive-listings">0</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Main Functional Split: Create/Edit Form & My Listings -->
+          <div class="row g-4 align-items-start">
+            <!-- Section C & D: Create / Edit Listing Form -->
+            <div class="col-12 col-lg-5" id="vendor-form-column">
+              <section class="workspace-panel" aria-labelledby="listing-form-heading">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                  <h2 id="listing-form-heading" class="h5 mb-0">Create surplus listing</h2>
+                  <button
+                    type="button"
+                    id="btn-cancel-edit"
+                    class="btn btn-link btn-sm p-0 text-decoration-underline d-none"
+                  >
+                    Cancel edit
+                  </button>
+                </div>
+
+                <div
+                  id="listing-form-error-banner"
+                  class="notice-banner notice-banner--error d-none"
+                  role="alert"
+                ></div>
+
+                <form id="vendor-listing-form" novalidate>
+                  <div class="mb-3">
+                    <label for="listing-title" class="form-label-replate">Food name</label>
+                    <input
+                      type="text"
+                      id="listing-title"
+                      name="title"
+                      class="form-control-replate"
+                      placeholder="e.g., Artisan Sourdough &amp; Pastry Evening Box"
+                      required
+                      aria-describedby="listing-title-error"
+                    />
+                    <div id="listing-title-error" class="field-error d-none" role="alert"></div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="listing-category" class="form-label-replate">Category</label>
+                    <select
+                      id="listing-category"
+                      name="category_id"
+                      class="form-select-replate"
+                      required
+                      aria-describedby="listing-category-error"
+                    >
+                      <option value="">Select category…</option>
+                    </select>
+                    <div id="listing-category-error" class="field-error d-none" role="alert"></div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="listing-description" class="form-label-replate">Description</label>
+                    <textarea
+                      id="listing-description"
+                      name="description"
+                      rows="3"
+                      class="form-control-replate"
+                      placeholder="Describe the contents, portion size, and any known allergens."
+                      required
+                      aria-describedby="listing-description-error"
+                    ></textarea>
+                    <div id="listing-description-error" class="field-error d-none" role="alert"></div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-12 col-sm-6">
+                      <label for="listing-original-price" class="form-label-replate">
+                        Original price (PKR)
+                      </label>
+                      <input
+                        type="number"
+                        id="listing-original-price"
+                        name="original_price"
+                        class="form-control-replate"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g., 1200"
+                        required
+                        aria-describedby="listing-original-price-error"
+                      />
+                      <div
+                        id="listing-original-price-error"
+                        class="field-error d-none"
+                        role="alert"
+                      ></div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                      <label for="listing-discounted-price" class="form-label-replate">
+                        Discounted price (PKR)
+                      </label>
+                      <input
+                        type="number"
+                        id="listing-discounted-price"
+                        name="discounted_price"
+                        class="form-control-replate"
+                        min="0"
+                        step="0.01"
+                        placeholder="e.g., 550"
+                        required
+                        aria-describedby="listing-discounted-price-error"
+                      />
+                      <div
+                        id="listing-discounted-price-error"
+                        class="field-error d-none"
+                        role="alert"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label for="listing-quantity" class="form-label-replate" id="listing-quantity-label">
+                      Available portions
+                    </label>
+                    <input
+                      type="number"
+                      id="listing-quantity"
+                      name="quantity"
+                      class="form-control-replate"
+                      min="1"
+                      step="1"
+                      placeholder="e.g., 6"
+                      required
+                      aria-describedby="listing-quantity-error"
+                    />
+                    <div id="listing-quantity-error" class="field-error d-none" role="alert"></div>
+                  </div>
+
+                  <div class="row g-2 mb-3">
+                    <div class="col-12 col-sm-6">
+                      <label for="listing-pickup-start" class="form-label-replate">
+                        Pickup start
+                      </label>
+                      <input
+                        type="datetime-local"
+                        id="listing-pickup-start"
+                        name="pickup_start_at"
+                        class="form-control-replate"
+                        required
+                        aria-describedby="listing-pickup-start-error"
+                      />
+                      <div
+                        id="listing-pickup-start-error"
+                        class="field-error d-none"
+                        role="alert"
+                      ></div>
+                    </div>
+
+                    <div class="col-12 col-sm-6">
+                      <label for="listing-pickup-end" class="form-label-replate">
+                        Pickup end
+                      </label>
+                      <input
+                        type="datetime-local"
+                        id="listing-pickup-end"
+                        name="pickup_end_at"
+                        class="form-control-replate"
+                        required
+                        aria-describedby="listing-pickup-end-error"
+                      />
+                      <div
+                        id="listing-pickup-end-error"
+                        class="field-error d-none"
+                        role="alert"
+                      ></div>
+                    </div>
+                  </div>
+
+                  <!-- Pickup Location / Area (Synced with Vendor profile without column duplication) -->
+                  <div class="row g-2 mb-3">
+                    <div class="col-12 col-sm-5">
+                      <label for="listing-area" class="form-label-replate">Pickup area</label>
+                      <select
+                        id="listing-area"
+                        name="area"
+                        class="form-select-replate"
+                        aria-describedby="listing-area-error"
+                      >
+                        <option value="Gulberg">Gulberg</option>
+                        <option value="DHA">DHA</option>
+                        <option value="Johar Town">Johar Town</option>
+                        <option value="Model Town">Model Town</option>
+                        <option value="Garden Town">Garden Town</option>
+                        <option value="Mall Road">Mall Road</option>
+                        <option value="Lahore">Other Lahore area</option>
+                      </select>
+                      <div id="listing-area-error" class="field-error d-none" role="alert"></div>
+                    </div>
+
+                    <div class="col-12 col-sm-7">
+                      <label for="listing-address" class="form-label-replate">Pickup address</label>
+                      <input
+                        type="text"
+                        id="listing-address"
+                        name="address"
+                        class="form-control-replate"
+                        placeholder="Street, block, and pickup counter address"
+                        required
+                        aria-describedby="listing-address-error"
+                      />
+                      <div id="listing-address-error" class="field-error d-none" role="alert"></div>
+                    </div>
+                  </div>
+
+                  <!-- Food Image Upload / Replacement -->
+                  <div class="mb-4">
+                    <label for="listing-image" class="form-label-replate" id="listing-image-label">
+                      Food image (JPEG, PNG, or WebP, max 5 MB)
+                    </label>
+                    <div id="current-image-preview-wrap" class="d-none mb-2">
+                      <div class="d-flex align-items-center gap-2">
+                        <img
+                          id="current-image-preview"
+                          src=""
+                          alt="Current listing preview"
+                          class="vendor-listing-thumb"
+                        />
+                        <span class="small text-muted-replate">
+                          Current image · Choose a new file below to replace it.
+                        </span>
+                      </div>
+                    </div>
+                    <input
+                      type="file"
+                      id="listing-image"
+                      name="image"
+                      class="form-control-replate"
+                      accept="image/jpeg,image/png,image/webp"
+                      aria-describedby="listing-image-error"
+                    />
+                    <div id="listing-image-error" class="field-error d-none" role="alert"></div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    id="listing-submit-btn"
+                    class="btn-replate-primary w-100"
+                  >
+                    Publish listing
+                  </button>
+                </form>
+              </section>
+            </div>
+
+            <!-- Section B & E: My Listings & Status Management -->
+            <div class="col-12 col-lg-7">
+              <section class="workspace-panel" aria-labelledby="my-listings-heading">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <div>
+                    <h2 id="my-listings-heading" class="h5 mb-0">My listings</h2>
+                    <p class="small text-muted-replate mb-0" id="vendor-listings-summary">
+                      Loading your listings…
+                    </p>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="vendor-status-filter" class="visually-hidden">
+                      Filter by listing status
+                    </label>
+                    <select
+                      id="vendor-status-filter"
+                      class="form-select-replate py-1 px-2"
+                      style="width: auto; font-size: var(--text-sm);"
+                    >
+                      <option value="all">All statuses</option>
+                      <option value="active">Active</option>
+                      <option value="paused">Paused</option>
+                      <option value="sold_out">Sold out</option>
+                      <option value="expired">Expired</option>
+                      <option value="removed">Unavailable</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Loading / Empty / Error State for Vendor Listings -->
+                <div id="vendor-listings-state" class="d-none"></div>
+
+                <!-- Vendor Listings Stack -->
+                <div id="vendor-listings-list" class="d-flex flex-column gap-3"></div>
+
+                <!-- Pagination -->
+                <nav
+                  id="vendor-pagination"
+                  class="pagination-bar d-none"
+                  aria-label="Vendor listings pagination"
+                ></nav>
+              </section>
+
+              <!-- Section F: Incoming Customer Reservations & Collection -->
+              <section
+                class="workspace-panel mt-4"
+                aria-labelledby="vendor-reservations-heading"
+              >
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <div>
+                    <h2 id="vendor-reservations-heading" class="h5 mb-0">
+                      Incoming Reservations &amp; Pickup
+                    </h2>
+                    <p class="small text-muted-replate mb-0" id="vendor-reservations-summary">
+                      Loading incoming reservations…
+                    </p>
+                  </div>
+
+                  <div>
+                    <label for="vendor-reservation-status-filter" class="visually-hidden">
+                      Filter reservations
+                    </label>
+                    <select
+                      id="vendor-reservation-status-filter"
+                      class="form-select-replate py-1 px-2"
+                      style="width: auto; font-size: var(--text-sm);"
+                    >
+                      <option value="all">All reservations</option>
+                      <option value="confirmed">Confirmed (Awaiting pickup)</option>
+                      <option value="collected">Collected</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="vendor-reservations-state" class="d-none"></div>
+                <div id="vendor-reservations-list" class="d-flex flex-column gap-3"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Accessible Consequential Status Change Confirmation Modal -->
+    <div
+      class="modal fade"
+      id="statusConfirmModal"
+      tabindex="-1"
+      aria-labelledby="statusConfirmModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header border-bottom">
+            <h2 class="modal-title h5 mb-0" id="statusConfirmModalLabel">
+              Confirm status change
+            </h2>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Cancel"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <p class="small mb-0" id="status-confirm-message"></p>
+          </div>
+          <div class="modal-footer border-top">
+            <button
+              type="button"
+              class="btn-replate-secondary btn-sm-replate"
+              data-bs-dismiss="modal"
+            >
+              Keep current status
+            </button>
+            <button
+              type="button"
+              id="btn-confirm-status-action"
+              class="btn-replate-primary btn-sm-replate"
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="site-footer"></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script type="module" src="../js/vendor.js"></script>
+  </body>
+</html>

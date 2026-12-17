@@ -1,0 +1,11 @@
+[project]
+name = "replate-backend"
+version = "0.1.0"
+description = "RePlate Surplus Food Marketplace Backend API"
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
